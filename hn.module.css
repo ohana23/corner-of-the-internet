@@ -99,7 +99,6 @@
 .page .list button[aria-current="true"] {
   background: var(--card-background);
   box-shadow: 0 1px 3px #1818180d, 0 0 0 1px var(--line);
-  font-weight: var(--fw-medium);
 }
 .list button[aria-current="true"] .rank { color: var(--primary-color); }
 .reader { grid-area: 2 / 2; }
