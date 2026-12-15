@@ -286,7 +286,7 @@ export default function HackerNews({ stories }) {
         <ProfileHomeButton />
         <div>
           <h1>Hacker News</h1>
-          <div className={styles.meta}>Top 10 HN posts from today</div>
+          <div className={styles.meta}>Today&apos;s Top 10 HN Posts</div>
         </div>
       </header>
       {stories?.length ? (
