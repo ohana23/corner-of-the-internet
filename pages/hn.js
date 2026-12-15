@@ -112,7 +112,25 @@ function Comments({ items, depth = 0 }) {
 
 function Comment({ item, depth }) {
   const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
   const replies = item.children || [];
+
+  function collapse() {
+    const button = toggle.current;
+    const pane = button.closest('[role="region"]');
+    const viewport = pane.getBoundingClientRect();
+    const parent = button.closest("section").getBoundingClientRect();
+
+    // Keep an on-screen parent stationary. For a long comment, keep its
+    // reply toggle reachable even when the whole comment cannot fit.
+    const alignParent = parent.top - viewport.top - 44;
+    const keepToggle = button.getBoundingClientRect().bottom - viewport.bottom + 16;
+    const delta = Math.min(0, Math.max(alignParent, keepToggle));
+    button.focus({ preventScroll: true });
+    if (delta < 0) pane.scrollTop += delta;
+    setOpen(false);
+  }
+
   if (!item.text && !replies.length) return null;
   return (
     <section className={styles.comment}>
@@ -125,12 +143,21 @@ function Comment({ item, depth }) {
       {item.text && <CommentText html={item.text} />}
       {replies.length > 0 && (
         <>
-          <button className={styles.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button ref={toggle} className={styles.toggle} aria-expanded={open}
+            onClick={open ? collapse : () => setOpen(true)}>
             <Chevron direction={open ? "down" : "right"} />
             {open ? "Hide replies" : replies.length === 1 ? "1 reply" : replies.length + " replies"}
           </button>
           {open && (
             <div className={depth < 4 ? styles.nested : undefined}>
+              {depth < 4 && (
+                <button
+                  type="button"
+                  className={styles.rail}
+                  aria-label={`Collapse replies to ${item.author || "deleted comment"}`}
+                  onClick={collapse}
+                />
+              )}
               <Comments items={replies} depth={depth + 1} />
             </div>
           )}
