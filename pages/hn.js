@@ -179,7 +179,15 @@ const Thread = memo(function Thread({ story }) {
       <div className={styles.meta}>{story.domain}</div>
       <h2><a href={story.href} target="_blank" rel="noreferrer">{story.title} <span aria-hidden="true"><ExternalArrow /></span></a></h2>
       <div className={styles.meta}>
-        {story.score} points · {story.author}
+        <span style={{ whiteSpace: "nowrap" }}>
+          {story.score}{" "}
+          <svg role="img" aria-label={story.score === 1 ? "point" : "points"}
+            width="1em" height="1em" viewBox="0 0 12 12" fill="none"
+            style={{ verticalAlign: "-0.12em" }}>
+            <path d="M2 8 6 4l4 4" stroke="currentColor" strokeWidth="1.65"
+              strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>{" "}· {story.author}
         {thread && " · " + age(story.time)}
       </div>
       {thread?.text && <CommentText html={thread.text} />}
