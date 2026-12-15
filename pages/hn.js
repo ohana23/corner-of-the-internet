@@ -1,5 +1,5 @@
 import Head from "next/head";
-import { useEffect } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import ProfileHomeButton from "../components/ProfileHomeButton";
 import styles from "../hn.module.css";
 
@@ -34,6 +34,9 @@ async function topStories() {
       const external = url && ["https:", "http:"].includes(url.protocol);
       stories.push({
         id: item.id,
+        author: item.by ?? "unknown",
+        score: item.score ?? 0,
+        time: item.time,
         title: item.title,
         href: external ? url.href : discussion,
         domain: external ? url.hostname.replace(/^www\./, "") : "Hacker News",
@@ -58,48 +61,211 @@ export async function getServerSideProps({ res }) {
   }
 }
 
-export default function HackerNews({ stories }) {
+async function fetchThread(id, signal) {
+  const response = await fetch(`https://hn.algolia.com/api/v1/items/${id}`, { signal });
+  if (!response.ok) throw new Error("Thread unavailable");
+  const item = await response.json();
+  if (!Array.isArray(item.children)) throw new Error("Invalid thread");
+  return item;
+}
+
+// Recreate only supported elements. Never insert HN markup into the page.
+function CommentText({ html }) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  function render(node, index) {
+    if (node.nodeType === 3) return node.textContent;
+    const tag = node.localName;
+    const children = Array.from(node.childNodes, render);
+    if (tag === "a" && /^https?:\/\//i.test(node.getAttribute("href"))) {
+      return <a key={index} href={node.href} target="_blank" rel="noreferrer">{children}</a>;
+    }
+    if (tag === "br") return <br key={index} />;
+    if (["p", "pre", "code", "i", "em", "strong", "b"].includes(tag)) {
+      const Tag = tag;
+      return <Tag key={index}>{children}</Tag>;
+    }
+    return children;
+  }
+  return <div className={styles.copy}>{Array.from(doc.body.childNodes, render)}</div>;
+}
+
+function age(seconds) {
+  const minutes = Math.max(0, Math.floor((Date.now() / 1000 - seconds) / 60));
+  return minutes < 1 ? "just now" : minutes < 60 ? minutes + "m ago" : Math.floor(minutes / 60) + "h ago";
+}
+
+function Comments({ items, depth = 0 }) {
+  const [limit, setLimit] = useState(12);
+  return (
+    <>
+      {items.slice(0, limit).map((item) => (
+        <Comment key={item.id} item={item} depth={depth} />
+      ))}
+      {items.length > limit && (
+        <button className={styles.pill} onClick={() => setLimit(limit + 12)}>
+          Show more {depth ? "replies" : "comments"} ({items.length - limit})
+        </button>
+      )}
+    </>
+  );
+}
+
+function Comment({ item, depth }) {
+  const [open, setOpen] = useState(false);
+  const replies = item.children || [];
+  if (!item.text && !replies.length) return null;
+  return (
+    <section className={styles.comment}>
+      <div className={styles.byline}>
+        <strong>{item.author || "[deleted]"}</strong>
+        <a href={`https://news.ycombinator.com/item?id=${item.id}`} target="_blank" rel="noreferrer">
+          {age(item.created_at_i)}
+        </a>
+      </div>
+      {item.text && <CommentText html={item.text} />}
+      {replies.length > 0 && (
+        <>
+          <button className={styles.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <Chevron direction={open ? "down" : "right"} />
+            {open ? "Hide replies" : replies.length === 1 ? "1 reply" : replies.length + " replies"}
+          </button>
+          {open && (
+            <div className={depth < 4 ? styles.nested : undefined}>
+              <Comments items={replies} depth={depth + 1} />
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function ExternalArrow() {
+  return (
+    <svg aria-hidden="true" width="0.8em" height="0.8em" viewBox="0 0 16 16" fill="none">
+      <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Chevron({ direction }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"
+      style={{ transform: `rotate(${{ left: 180, right: 0, down: 90 }[direction]}deg)` }}>
+      <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const Thread = memo(function Thread({ story }) {
+  const [thread, setThread] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    document.body.classList.add("loaded");
-  }, []);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    let active = true;
+    fetchThread(story.id, controller.signal)
+      .then((result) => { if (active) setThread(result); })
+      .catch(() => { if (active) setThread(false); })
+      .finally(() => clearTimeout(timeout));
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [story.id, attempt]);
 
   return (
-    <main className={styles.page}>
-      <Head>
-        <title>Hacker News · Danny Ohana</title>
-      </Head>
+    <article className={styles.article}>
+      <div className={styles.meta}>{story.domain}</div>
+      <h2><a href={story.href} target="_blank" rel="noreferrer">{story.title} <span aria-hidden="true"><ExternalArrow /></span></a></h2>
+      <div className={styles.meta}>
+        {story.score} points · {story.author}
+        {thread && " · " + age(story.time)}
+      </div>
+      {thread?.text && <CommentText html={thread.text} />}
+      <header className={styles.discussion}>
+        <h3>{story.comments} {story.comments === 1 ? "comment" : "comments"}</h3>
+        <a href={story.discussion} target="_blank" rel="noreferrer">View on HN <ExternalArrow /></a>
+      </header>
+      {thread === null ? <p role="status">Loading comments…</p> : !thread ? (
+        <p role="alert">Couldn’t load comments.{" "}
+          <button className={styles.pill} onClick={() => { setThread(null); setAttempt(attempt + 1); }}>Try again</button>
+        </p>
+      ) : thread.children.length ? <Comments items={thread.children} /> : (
+        <p>{story.comments ? "Comments haven’t synced yet." : "No comments yet."}</p>
+      )}
+    </article>
+  );
+});
+
+export default function HackerNews({ stories }) {
+  const [current, setCurrent] = useState(0);
+  const [visited, setVisited] = useState([0]);
+  const [menu, setMenu] = useState(false);
+  const picker = useRef(null);
+  const list = useRef(null);
+
+  useEffect(() => {
+    document.body.classList.add("loaded", "stack-page");
+    return () => document.body.classList.remove("stack-page");
+  }, []);
+
+  useEffect(() => {
+    list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [current, menu]);
+
+  function select(index) {
+    setCurrent(index);
+    if (!visited.includes(index)) setVisited([...visited, index]);
+    if (menu) picker.current?.focus();
+    setMenu(false);
+  }
+
+  return (
+    <main className={styles.page} onKeyDown={(event) => {
+      if (event.key === "Escape" && menu) select(current);
+    }}>
+      <Head><title>Hacker News · Danny Ohana</title></Head>
       <header className={styles.header}>
         <ProfileHomeButton />
         <div>
           <h1>Hacker News</h1>
-          <p>Top 10 stories from the past 24 hours</p>
+          <div className={styles.meta}>Top 10 · Past 24 hours</div>
         </div>
       </header>
       {stories?.length ? (
-        <ol className={styles.list} role="list">
-          {stories.map(({ id, title, href, domain, comments, discussion }, index) => (
-            <li key={id}>
-              <span className={styles.rank} aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <a className={styles.title} href={href}>{title}</a>
-                <div className={styles.meta}>
-                  <span>{domain}</span>
-                  <span aria-hidden="true"> · </span>
-                  <a href={discussion} aria-label={`Discussion for ${title}, ${comments} comments`}>
-                    {comments} {comments === 1 ? "comment" : "comments"}
-                  </a>
-                </div>
-              </div>
-            </li>
+        <>
+          <div className={styles.controls}>
+            <button ref={picker} className={styles.picker} aria-expanded={menu}
+              aria-controls="stories" onClick={() => setMenu(!menu)}>
+              Stories <Chevron direction="down" />
+            </button>
+            <span className={styles.meta}>{current + 1} / {stories.length}</span>
+            <button className={styles.arrow} aria-label="Previous story" disabled={!current}
+              onClick={() => select(current - 1)}><Chevron direction="left" /></button>
+            <button className={styles.arrow} aria-label="Next story" disabled={current === stories.length - 1}
+              onClick={() => select(current + 1)}><Chevron direction="right" /></button>
+          </div>
+          <nav id="stories" ref={list} aria-label="Stories" className={styles.list} data-open={menu}>
+            {stories.map((story, i) => (
+              <button key={story.id} aria-current={current === i} onClick={() => select(i)}>
+                <span className={styles.rank}>{String(i + 1).padStart(2, "0")}</span>
+                <span>{story.title}
+                  <span className={styles.meta}>{story.domain} · {story.comments} {story.comments === 1 ? "comment" : "comments"}</span>
+                </span>
+              </button>
+            ))}
+          </nav>
+          {visited.map((i) => (
+            <div key={stories[i].id} className={styles.reader} data-menu={menu} hidden={current !== i}
+              role="region" aria-label={stories[i].title} tabIndex={0}>
+              <Thread story={stories[i]} />
+            </div>
           ))}
-        </ol>
+        </>
       ) : (
-        <p role="status">
-          {stories ? "No stories in the past 24 hours." : "Couldn’t load Hacker News."}{" "}
-          <a href="/hn">Try again</a>
-        </p>
+        <p role="status">{stories ? "No recent stories." : "Couldn’t load Hacker News."} <a href="/hn">Try again</a></p>
       )}
     </main>
   );
