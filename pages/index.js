@@ -861,6 +861,9 @@ function HomePage() {
             >
               <span>Tools I Use</span>
             </a>
+            <a href="/hn" className={styles.navButton}>
+              <span>Hacker News</span>
+            </a>
           </div>
           <section
             className={styles.recognitionSection}
