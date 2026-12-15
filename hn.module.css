@@ -14,12 +14,12 @@
   font-size: 1rem;
   overflow-wrap: anywhere;
 }
-.page button {
+.page :where(.list, .article) button, .page .picker {
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
-.page :where(.list, .controls, .article) button {
+.page :where(.list, .article) button {
   background: none;
   border: 0;
   padding: 0;
@@ -30,7 +30,7 @@
   text-underline-offset: 3px;
 }
 .page a:hover, .copy a { text-decoration: underline; }
-.page :focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+:where(.page) :focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
 .page h1, .page h2, .page h3, .byline strong {
   margin: 0;
   font-weight: var(--fw-medium);
@@ -50,10 +50,11 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.controls { justify-content: flex-end; gap: 8px; }
+.controls { justify-content: flex-end; gap: 4px; }
 .controls span { margin-right: 8px; }
 .page .controls .picker { display: none; }
-.page .controls .arrow, .page .pill, .page .controls .picker {
+.page .pill, .page .controls .picker {
+  border: 0;
   background: var(--card-background);
   box-shadow: 0 1px 3px #18181812, 0 0 0 1px var(--line);
   border-radius: 99px;
@@ -62,10 +63,9 @@
   font-size: 0.875rem;
   font-weight: var(--fw-medium);
 }
-.page .controls .arrow { display: grid; place-items: center; width: 36px; padding: 0; }
 .controls button:disabled { opacity: 0.4; cursor: default; }
-.controls button:enabled:hover, .page .pill:hover { filter: brightness(0.96); }
-.controls button:enabled:active { transform: scale(0.95); }
+.controls .picker:hover, .page .pill:hover { filter: brightness(0.96); }
+.controls .picker:active { transform: scale(0.95); }
 .list, .reader {
   overflow-y: auto;
   overscroll-behavior: contain;

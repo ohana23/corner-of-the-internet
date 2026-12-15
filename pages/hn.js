@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { memo, useEffect, useRef, useState } from "react";
 import ProfileHomeButton from "../components/ProfileHomeButton";
+import homeStyles from "../styles.module.css";
 import styles from "../hn.module.css";
 
 async function fetchHN(path, signal) {
@@ -248,10 +249,18 @@ export default function HackerNews({ stories }) {
               Stories <Chevron direction="down" />
             </button>
             <span className={styles.meta}>{current + 1} / {stories.length}</span>
-            <button className={styles.arrow} aria-label="Previous story" disabled={!current}
-              onClick={() => select(current - 1)}><Chevron direction="left" /></button>
-            <button className={styles.arrow} aria-label="Next story" disabled={current === stories.length - 1}
-              onClick={() => select(current + 1)}><Chevron direction="right" /></button>
+            <button className={homeStyles.carouselButton} aria-label="Previous story" disabled={!current}
+              onClick={() => select(current - 1)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button className={homeStyles.carouselButton} aria-label="Next story" disabled={current === stories.length - 1}
+              onClick={() => select(current + 1)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
           </div>
           <nav id="stories" ref={list} aria-label="Stories" className={styles.list} data-open={menu}>
             {stories.map((story, i) => (
