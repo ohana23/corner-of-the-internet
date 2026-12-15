@@ -1,0 +1,84 @@
+.page {
+  --muted: color-mix(in srgb, var(--primary-color) 74%, transparent);
+  --divider: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  max-width: 608px;
+  margin: clamp(12px, 6vw, 68px) auto 64px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.header button {
+  flex-shrink: 0;
+}
+
+.header h1 {
+  margin: 0 0 0.1em;
+  font-size: 1rem;
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--tr-h3);
+}
+
+.header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--divider);
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: clamp(36px, 8vw, 56px) minmax(0, 1fr);
+  padding: 16px 0;
+  max-width: none;
+  border-bottom: 1px solid var(--divider);
+}
+
+.page a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.list a {
+  text-decoration: none;
+}
+
+.list a:hover,
+.list a:focus-visible {
+  text-decoration: underline;
+}
+
+.rank {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.title {
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tr-h4);
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  color: var(--muted);
+}
+
+.meta a {
+  white-space: nowrap;
+  padding-block: 5px;
+}
