@@ -65,7 +65,22 @@
 }
 .controls button:disabled { opacity: 0.4; cursor: default; }
 .controls .picker:hover, .page .pill:hover { filter: brightness(0.96); }
-.controls .picker:active { transform: scale(0.95); }
+.page .controls .picker[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--primary-color) 9%, var(--background-color));
+  box-shadow: inset 0 1px 2px #1818180d, 0 0 0 1px var(--line);
+}
+.picker svg {
+  transform-origin: center;
+  transform: perspective(64px) rotateX(0deg);
+}
+.picker[aria-expanded="true"] svg {
+  transform: perspective(64px) rotateX(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .controls .picker {
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+}
 .list, .reader {
   --top-fade: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.16) 10px,
     rgb(0 0 0 / 0.5) 20px, rgb(0 0 0 / 0.84) 30px, black 40px);
