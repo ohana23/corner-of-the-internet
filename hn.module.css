@@ -37,14 +37,14 @@
   letter-spacing: var(--tr-h3);
   font-size: 1rem;
 }
-.header, .controls, .discussion, .byline, .page .toggle, .page .picker {
+.header, .controls, .byline, .page .toggle, .page .picker {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .header { padding-left: 12px; }
 .header button { flex-shrink: 0; }
-.meta, .rank, .byline, .discussion a {
+.meta, .rank, .byline {
   display: block;
   font-size: var(--fs-caption);
   color: var(--muted);
@@ -107,7 +107,7 @@
   letter-spacing: var(--tr-h2);
 }
 .article h2 span { color: var(--muted); font-size: .75em; }
-.discussion { margin-top: 36px; padding-bottom: 12px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.discussion { margin-top: 36px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .comment { padding: 22px 0; }
 .article > .comment + .comment { border-top: 1px solid var(--line); }
 .byline { display: flex; gap: 10px; }

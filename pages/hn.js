@@ -41,7 +41,6 @@ async function topStories() {
         href: external ? url.href : discussion,
         domain: external ? url.hostname.replace(/^www\./, "") : "Hacker News",
         comments: item.descendants ?? 0,
-        discussion,
       });
       if (stories.length === 10) return stories;
     }
@@ -186,7 +185,6 @@ const Thread = memo(function Thread({ story }) {
       {thread?.text && <CommentText html={thread.text} />}
       <header className={styles.discussion}>
         <h3>{story.comments} {story.comments === 1 ? "comment" : "comments"}</h3>
-        <a href={story.discussion} target="_blank" rel="noreferrer">View on HN <ExternalArrow /></a>
       </header>
       {thread === null ? <p role="status">Loading comments…</p> : !thread ? (
         <p role="alert">Couldn’t load comments.{" "}
@@ -231,7 +229,7 @@ export default function HackerNews({ stories }) {
         <ProfileHomeButton />
         <div>
           <h1>Hacker News</h1>
-          <div className={styles.meta}>Top 10 · Past 24 hours</div>
+          <div className={styles.meta}>Top 10 HN posts from today</div>
         </div>
       </header>
       {stories?.length ? (
@@ -250,7 +248,7 @@ export default function HackerNews({ stories }) {
           <nav id="stories" ref={list} aria-label="Stories" className={styles.list} data-open={menu}>
             {stories.map((story, i) => (
               <button key={story.id} aria-current={current === i} onClick={() => select(i)}>
-                <span className={styles.rank}>{String(i + 1).padStart(2, "0")}</span>
+                <span className={styles.rank}>{i + 1}</span>
                 <span>{story.title}
                   <span className={styles.meta}>{story.domain} · {story.comments} {story.comments === 1 ? "comment" : "comments"}</span>
                 </span>
