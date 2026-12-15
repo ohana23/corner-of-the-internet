@@ -190,7 +190,7 @@ function ExternalArrow() {
 function Chevron({ direction }) {
   return (
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"
-      style={{ transform: `rotate(${{ left: 180, right: 0, down: 90 }[direction]}deg)` }}>
+      style={{ transform: `rotate(${{ up: 270, right: 0, down: 90 }[direction]}deg)` }}>
       <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -294,23 +294,23 @@ export default function HackerNews({ stories }) {
           <div className={styles.controls}>
             <button ref={picker} className={styles.picker} aria-expanded={menu}
               aria-controls="stories" onClick={() => setMenu(!menu)}>
-              Stories <Chevron direction="down" />
+              Posts <Chevron direction={menu ? "up" : "down"} />
             </button>
             <span className={styles.meta}>{current + 1} / {stories.length}</span>
-            <button className={homeStyles.carouselButton} aria-label="Previous story" disabled={!current}
+            <button className={homeStyles.carouselButton} aria-label="Previous post" disabled={!current}
               onClick={() => select(current - 1)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <polyline points="6 15 12 9 18 15" />
               </svg>
             </button>
-            <button className={homeStyles.carouselButton} aria-label="Next story" disabled={current === stories.length - 1}
+            <button className={homeStyles.carouselButton} aria-label="Next post" disabled={current === stories.length - 1}
               onClick={() => select(current + 1)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
           </div>
-          <nav id="stories" ref={list} onScroll={updateTopFade} aria-label="Stories" className={styles.list} data-open={menu}>
+          <nav id="stories" ref={list} onScroll={updateTopFade} aria-label="Posts" className={styles.list} data-open={menu}>
             {stories.map((story, i) => (
               <button key={story.id} aria-current={current === i} onClick={() => select(i)}>
                 <span className={styles.rank}>{i + 1}</span>
@@ -328,7 +328,7 @@ export default function HackerNews({ stories }) {
           ))}
         </>
       ) : (
-        <p role="status">{stories ? "No recent stories." : "Couldn’t load Hacker News."} <a href="/hn">Try again</a></p>
+        <p role="status">{stories ? "No recent posts." : "Couldn’t load Hacker News."} <a href="/hn">Try again</a></p>
       )}
     </main>
   );
