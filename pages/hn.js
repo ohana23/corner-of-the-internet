@@ -300,13 +300,13 @@ export default function HackerNews({ stories }) {
             <button className={homeStyles.carouselButton} aria-label="Previous story" disabled={!current}
               onClick={() => select(current - 1)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
+                <polyline points="6 15 12 9 18 15" />
               </svg>
             </button>
             <button className={homeStyles.carouselButton} aria-label="Next story" disabled={current === stories.length - 1}
               onClick={() => select(current + 1)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6" />
+                <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
           </div>
