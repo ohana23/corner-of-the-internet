@@ -13,7 +13,7 @@ async function fetchHN(path, signal) {
 }
 
 async function topStories() {
-  const signal = AbortSignal.timeout(8000);
+  const signal = AbortSignal.timeout(20000);
   const ids = await fetchHN("topstories", signal);
   const now = Math.floor(Date.now() / 1000);
   const stories = [];
