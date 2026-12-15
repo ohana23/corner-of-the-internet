@@ -69,12 +69,17 @@
   background-color: color-mix(in srgb, var(--primary-color) 9%, var(--background-color));
   box-shadow: inset 0 1px 2px #1818180d, 0 0 0 1px var(--line);
 }
+.picker svg {
+  transform-origin: center;
+  transform: perspective(64px) rotateX(0deg);
+}
+.picker[aria-expanded="true"] svg {
+  transform: perspective(64px) rotateX(180deg);
+}
 @media (prefers-reduced-motion: no-preference) {
   .controls .picker {
-    transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease-out;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
   }
-  .controls .picker:active { transform: scale(0.96); }
-  .picker svg { transition: transform 180ms cubic-bezier(.2, .8, .25, 1); }
 }
 .list, .reader {
   --top-fade: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.16) 10px,

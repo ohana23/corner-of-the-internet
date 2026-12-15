@@ -190,7 +190,7 @@ function ExternalArrow() {
 function Chevron({ direction }) {
   return (
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"
-      style={{ transform: `rotate(${{ up: 270, right: 0, down: 90 }[direction]}deg)` }}>
+      style={{ transform: `rotate(${{ right: 0, down: 90 }[direction]}deg)` }}>
       <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -260,6 +260,28 @@ export default function HackerNews({ stories }) {
   const [menu, setMenu] = useState(false);
   const picker = useRef(null);
   const list = useRef(null);
+  const flip = useRef(null);
+
+  function toggleMenu(next) {
+    const icon = picker.current?.querySelector("svg");
+    if (icon && menu !== next && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Reverse in place if a second tap interrupts the flip.
+      if (flip.current?.playState === "running") {
+        flip.current.reverse();
+      } else {
+        flip.current = icon.animate([
+          { transform: "perspective(64px) rotateX(0deg)" },
+          { transform: "perspective(64px) translateZ(12px) rotateX(90deg)" },
+          { transform: "perspective(64px) rotateX(180deg)" },
+        ], {
+          duration: 220,
+          easing: "cubic-bezier(.32, .05, .18, 1)",
+          direction: next ? "normal" : "reverse",
+        });
+      }
+    }
+    setMenu(next);
+  }
 
   useEffect(() => {
     document.body.classList.add("loaded", "stack-page");
@@ -274,7 +296,7 @@ export default function HackerNews({ stories }) {
     setCurrent(index);
     if (!visited.includes(index)) setVisited([...visited, index]);
     if (menu) picker.current?.focus();
-    setMenu(false);
+    toggleMenu(false);
   }
 
   return (
@@ -293,8 +315,12 @@ export default function HackerNews({ stories }) {
         <>
           <div className={styles.controls}>
             <button ref={picker} className={styles.picker} aria-expanded={menu}
-              aria-controls="stories" onClick={() => setMenu(!menu)}>
-              Posts <Chevron direction={menu ? "up" : "down"} />
+              aria-controls="stories" onClick={() => toggleMenu(!menu)}>
+              Posts
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 6 8 10.5 12.5 6" stroke="currentColor" strokeWidth="1.6"
+                  strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
             <span className={styles.meta}>{current + 1} / {stories.length}</span>
             <button className={homeStyles.carouselButton} aria-label="Previous post" disabled={!current}
