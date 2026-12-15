@@ -112,7 +112,14 @@ function Comments({ items, depth = 0 }) {
 
 function Comment({ item, depth }) {
   const [open, setOpen] = useState(false);
+  const [visited, setVisited] = useState(false);
   const toggle = useRef(null);
+
+  function expand() {
+    setVisited(true);
+    setOpen(true);
+  }
+
   const replies = item.children || [];
 
   function collapse() {
@@ -144,23 +151,28 @@ function Comment({ item, depth }) {
       {replies.length > 0 && (
         <>
           <button ref={toggle} className={styles.toggle} aria-expanded={open}
-            onClick={open ? collapse : () => setOpen(true)}>
+            onClick={open ? collapse : expand}>
             <Chevron direction={open ? "down" : "right"} />
             {open ? "Hide replies" : replies.length === 1 ? "1 reply" : replies.length + " replies"}
           </button>
-          {open && (
-            <div className={depth < 4 ? styles.nested : undefined}>
-              {depth < 4 && (
-                <button
-                  type="button"
-                  className={styles.rail}
-                  aria-label={`Collapse replies to ${item.author || "deleted comment"}`}
-                  onClick={collapse}
-                />
+          <div className={styles.accordion} data-open={open} aria-hidden={!open}
+            inert={open ? undefined : ""}>
+            <div className={styles.clip}>
+              {visited && (
+                <div className={depth < 4 ? styles.nested : undefined}>
+                  {depth < 4 && (
+                    <button
+                      type="button"
+                      className={styles.rail}
+                      aria-label={`Collapse replies to ${item.author || "deleted comment"}`}
+                      onClick={collapse}
+                    />
+                  )}
+                  <Comments items={replies} depth={depth + 1} />
+                </div>
               )}
-              <Comments items={replies} depth={depth + 1} />
             </div>
-          )}
+          </div>
         </>
       )}
     </section>
