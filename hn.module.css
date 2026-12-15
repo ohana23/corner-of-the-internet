@@ -67,6 +67,15 @@
 .controls .picker:hover, .page .pill:hover { filter: brightness(0.96); }
 .controls .picker:active { transform: scale(0.95); }
 .list, .reader {
+  --top-fade: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.16) 10px,
+    rgb(0 0 0 / 0.5) 20px, rgb(0 0 0 / 0.84) 30px, black 40px);
+  -webkit-mask-image: var(--top-fade);
+  mask-image: var(--top-fade);
+  -webkit-mask-size: 100% calc(100% + 40px);
+  mask-size: 100% calc(100% + 40px);
+  -webkit-mask-position: 0 calc(var(--fade-offset, 0px) - 40px);
+  mask-position: 0 calc(var(--fade-offset, 0px) - 40px);
+  scroll-padding-top: 40px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

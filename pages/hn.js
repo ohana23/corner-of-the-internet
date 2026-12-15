@@ -206,6 +206,15 @@ const Thread = memo(function Thread({ story }) {
   );
 });
 
+// Move the fade into view over the first 40px of each pane's scroll.
+function updateTopFade({ currentTarget: pane }) {
+  const offset = Math.min(40, Math.max(0, pane.scrollTop));
+  const value = offset + "px";
+  if (pane.style.getPropertyValue("--fade-offset") !== value) {
+    pane.style.setProperty("--fade-offset", value);
+  }
+}
+
 export default function HackerNews({ stories }) {
   const [current, setCurrent] = useState(0);
   const [visited, setVisited] = useState([0]);
@@ -262,7 +271,7 @@ export default function HackerNews({ stories }) {
               </svg>
             </button>
           </div>
-          <nav id="stories" ref={list} aria-label="Stories" className={styles.list} data-open={menu}>
+          <nav id="stories" ref={list} onScroll={updateTopFade} aria-label="Stories" className={styles.list} data-open={menu}>
             {stories.map((story, i) => (
               <button key={story.id} aria-current={current === i} onClick={() => select(i)}>
                 <span className={styles.rank}>{i + 1}</span>
@@ -274,7 +283,7 @@ export default function HackerNews({ stories }) {
           </nav>
           {visited.map((i) => (
             <div key={stories[i].id} className={styles.reader} data-menu={menu} hidden={current !== i}
-              role="region" aria-label={stories[i].title} tabIndex={0}>
+              onScroll={updateTopFade} role="region" aria-label={stories[i].title} tabIndex={0}>
               <Thread story={stories[i]} />
             </div>
           ))}
