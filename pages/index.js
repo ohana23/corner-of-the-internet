@@ -787,55 +787,70 @@ function HomePage() {
         </p>
         <div className={styles.description}>
           <div className={styles.descriptionText}>
-            I design and build software for people working in the real world.
-            Currently at{" "}
-            <Tooltip
-              content="Work coming soon"
-              id="procore-tooltip"
-              shake
-              tooltipKey={procoreTooltipShakeKey}
-            >
-              <span
-                className={`${styles.linkButton} ${styles.procoreLink}`}
-                aria-disabled="true"
-                role="link"
-                tabIndex={0}
-                onClick={() => {
-                  setProcoreTooltipShakeKey((key) => key + 1);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" && event.key !== " ") return;
+            <p>
+              I design and build software for people working in the real&nbsp;world.
+              At{" "}
+              <span className={styles.company}>
+                <Tooltip
+                  content="Work coming soon"
+                  id="procore-tooltip"
+                  shake
+                  tooltipKey={procoreTooltipShakeKey}
+                >
+                  <span
+                    className={`${styles.linkButton} ${styles.procoreLink}`}
+                    aria-disabled="true"
+                    role="link"
+                    tabIndex={0}
+                    onClick={() => {
+                      setProcoreTooltipShakeKey((key) => key + 1);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" && event.key !== " ") return;
 
-                  event.preventDefault();
-                  setProcoreTooltipShakeKey((key) => key + 1);
-                }}
-              >
-                Procore
+                      event.preventDefault();
+                      setProcoreTooltipShakeKey((key) => key + 1);
+                    }}
+                  >
+                    Procore
+                  </span>
+                </Tooltip>,
+              </span>{" "}
+              I lead design for the Media team, building camera and photo
+              tools for construction crews. I’m also exploring new ways for people
+              to interact with construction software through Procore&nbsp;AI&nbsp;Go.
+            </p>
+            <p>
+              Previously, I was the founding design engineer at{" "}
+              <span className={styles.company}>
+                <Tooltip content="See the work" id="sportai-tooltip">
+                  <a
+                    href="/sportai"
+                    className={`${styles.linkButton} ${styles.sportAiLink}`}
+                  >
+                    SportAI
+                  </a>
+                </Tooltip>,
+              </span>{" "}
+              a sports analytics startup, and before that I was a full‑stack
+              engineer at{" "}
+              <span className={styles.company}>
+                <Tooltip content="See the work" id="geico-tooltip">
+                  <a
+                    href="/geico"
+                    className={`${styles.linkButton} ${styles.geicoLink}`}
+                  >
+                    GEICO
+                  </a>
+                </Tooltip>.
               </span>
-            </Tooltip>
-            ,{" "}where I lead design for the Media team, building camera and photo
-            tools for construction teams. I was previously the
-            Founding Design Engineer at a sports analytics startup called{" "}
-            <Tooltip content="See the work" id="sportai-tooltip">
-              <a
-                href="/sportai"
-                className={`${styles.linkButton} ${styles.sportAiLink}`}
-              >
-                SportAI
-              </a>
-            </Tooltip>
-            . Before that, I was a Full Stack Engineer at{" "}
-            <Tooltip content="See the work" id="geico-tooltip">
-              <a
-                href="/geico"
-                className={`${styles.linkButton} ${styles.geicoLink}`}
-              >
-                GEICO
-              </a>
-            </Tooltip>
-            . You can usually find me on my laptop in a coffee shop near Ft.
-            Lauderdale. I'm a self-teacher and comedian at heart. Where others
-            search for truth, I search for laughs.
+            </p>
+            <p>
+              You’ll usually find me on my laptop in a coffee shop near
+              Fort&nbsp;Lauderdale. I’m a self‑teacher and a comedian at&nbsp;heart.
+              Where others search for truth, I search for&nbsp;laughs. There’s more
+              truth in the laughs&nbsp;anyway.
+            </p>
           </div>
           <p className={styles.updatedAt}>Updated Nov 2026</p>
           {/* <div className={styles.lineheight15}>
