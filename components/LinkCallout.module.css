@@ -1,0 +1,62 @@
+.callout {
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: 40px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background:
+    linear-gradient(to bottom right, rgb(13 15 110 / 36%), transparent 85%),
+    linear-gradient(
+      to right,
+      #211482,
+      #1327a8 32%,
+      #123bc4 60%,
+      #2955e1 69%,
+      #658afa 78%,
+      #a8c0ff 87%,
+      #dfebff 95%,
+      #fff
+    );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 55%),
+    0 5px 18px rgb(48 94 225 / 13%);
+  color: #fff;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-body);
+  line-height: 1.25rem;
+  text-decoration: none;
+}
+
+.copy {
+  /* Keep the 70% action over the dark stops, even when the copy wraps. */
+  max-width: 60%;
+  color: #f5f9ff;
+  mix-blend-mode: screen;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  opacity: 0.7;
+}
+
+.callout svg {
+  color: #19376d;
+  flex: none;
+}
+
+.callout:hover .action,
+.callout:focus-visible .action {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.callout:focus-visible {
+  outline: 2px solid #19376d;
+  outline-offset: 3px;
+}

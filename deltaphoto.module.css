@@ -83,44 +83,6 @@
   letter-spacing: var(--tr-body);
 }
 
-.statusCard {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin: 40px 0;
-  padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--accent-color) 24%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
-}
-
-.statusCard div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.statusCard strong,
-.statusCard span:not(.statusDot) {
-  color: var(--primary-color);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-body);
-  line-height: var(--lh-body);
-}
-
-.statusCard span:not(.statusDot) {
-  color: var(--article-muted);
-}
-
-.statusDot {
-  flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #eea93c;
-  box-shadow: 0 0 0 4px color-mix(in srgb, #eea93c 18%, transparent);
-}
-
 .codeBlock {
   --code-keyword: #8b4bb5;
   --code-string: #2f765c;

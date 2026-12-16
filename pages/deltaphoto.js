@@ -4,6 +4,7 @@ import { Deltaphoto } from "deltaphoto";
 import ProfileHomeButton from "../components/ProfileHomeButton";
 import ReadNext from "../components/ReadNext";
 import ArticleHeader from "../components/ArticleHeader";
+import LinkCallout from "../components/LinkCallout";
 import styles from "../deltaphoto.module.css";
 
 const basicExample = `import { Deltaphoto } from "deltaphoto";
@@ -595,6 +596,17 @@ function DeltaphotoPlayground() {
   );
 }
 
+function PackageCallout() {
+  return (
+    <LinkCallout
+      href="https://www.npmjs.com/package/deltaphoto"
+      action="View package."
+    >
+      Deltaphoto is available on npm.
+    </LinkCallout>
+  );
+}
+
 export default function DeltaphotoPage() {
   useEffect(() => {
     document.body.classList.add("loaded");
@@ -660,13 +672,7 @@ export default function DeltaphotoPage() {
                 The finished API is only two required props. Everything else is
                 an optional refinement for a particular comparison.
               </p>
-              <div className={styles.statusCard}>
-                <span className={styles.statusDot} aria-hidden="true" />
-                <div>
-                  <strong>Deltaphoto</strong>
-                  <span>Available now on <a href="https://www.npmjs.com/package/deltaphoto">npm</a>.</span>
-                </div>
-              </div>
+              <PackageCallout />
               <CodeBlock label="Terminal">{installExample}</CodeBlock>
               <CodeBlock label="Example.tsx">{basicExample}</CodeBlock>
               <p>
@@ -762,6 +768,7 @@ export default function DeltaphotoPage() {
                 This page remains the source of truth for how the component is
                 meant to work.
               </p>
+              <PackageCallout />
             </section>
           </article>
         </div>
