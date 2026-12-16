@@ -13,8 +13,8 @@ export const writing = [
     },
   },
   {
-    title: "Quick question... what should you be doing?",
-    subtitle: "Imagine a specter over your shoulder watching you on your computer.",
+    title: "Quick question... what should I be doing?",
+    subtitle: "I imagine a specter looking over my shoulder as I sit at my computer.",
     url: "/what-should-you-be-doing",
     external: false,
     publishedAt: "2025-12-23",
