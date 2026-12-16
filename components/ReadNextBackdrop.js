@@ -121,7 +121,7 @@ export default function ReadNextBackdrop({ contentRef, activeLink }) {
 
     const retarget = () => {
       const link = activeLinkRef.current;
-      const title = link?.querySelector(`.${styles.title}`);
+      const title = link?.querySelector(`.${styles.title}`) || link;
       const canvasBounds = canvas.getBoundingClientRect();
       const titleBounds = title?.getBoundingClientRect();
       let arrows;
@@ -198,7 +198,7 @@ export default function ReadNextBackdrop({ contentRef, activeLink }) {
         top: Math.min(...textBounds.map((rect) => rect.top)) - bounds.top - TEXT_CLEARANCE,
         bottom: Math.max(...textBounds.map((rect) => rect.bottom)) - bounds.top + TEXT_CLEARANCE,
       };
-      protectedRects = Array.from(content.querySelectorAll(`h2, .${styles.title}, .${styles.subtitle}`), (element) => {
+      protectedRects = Array.from(content.querySelectorAll(`h2, .${styles.title}, .${styles.subtitle}, [data-backdrop-row]`), (element) => {
         const rect = element.getBoundingClientRect();
         return { x: rect.left - bounds.left - 5, y: rect.top - bounds.top - 5, width: rect.width + 10, height: rect.height + 10 };
       });

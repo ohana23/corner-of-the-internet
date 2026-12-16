@@ -1,0 +1,128 @@
+[
+  {
+    "name": "Animations.dev",
+    "url": "https://animations.dev",
+    "tags": [
+      "Animation",
+      "Web"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Deck.Gallery",
+    "url": "https://www.deck.gallery",
+    "tags": [
+      "Slides",
+      "Presentations"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Design Engineering 101: Typeahead",
+    "url": "https://blog.florianschulz.info/2025/10/typeahead/?ref=sidebar",
+    "tags": [
+      "Keyboard",
+      "Accessibility"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Details That Make Interfaces Feel Better",
+    "url": "https://jakub.kr/writing/details-that-make-interfaces-feel-better",
+    "tags": [
+      "CSS",
+      "Typography"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Invisible Details of Interaction Design",
+    "url": "https://rauno.me/craft/interaction-design",
+    "tags": [
+      "Gestures",
+      "Craft"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "iOS Icon Gallery",
+    "url": "https://www.iosicongallery.com/",
+    "tags": [
+      "iOS",
+      "Icons"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Laws of UX",
+    "url": "https://lawsofux.com",
+    "tags": [
+      "Psychology",
+      "Usability"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Lenis",
+    "url": "https://www.lenis.dev/",
+    "tags": [
+      "JavaScript",
+      "Scrolling"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Limit the Number of Details",
+    "url": "https://design.lightspark.com/limit-the-number-of-details?ref=sidebar",
+    "tags": [
+      "Simplicity",
+      "Craft"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Lucide Animated",
+    "url": "https://lucide-animated.com/",
+    "tags": [
+      "React",
+      "Motion"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Shader Lab",
+    "url": "https://eng.basement.studio/tools/shader-lab",
+    "tags": [
+      "WebGL",
+      "Effects"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Staff Design",
+    "url": "https://staff.design",
+    "tags": [
+      "Careers",
+      "Interviews"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "The Shape of AI",
+    "url": "https://www.shapeof.ai",
+    "tags": [
+      "AI",
+      "UX patterns"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Where Are Our Design Heroes?",
+    "url": "https://vanschneider.com/blog/where-are-our-design-heroes/",
+    "tags": [
+      "Culture",
+      "Essay"
+    ],
+    "added": "2026-12-16"
+  }
+]
