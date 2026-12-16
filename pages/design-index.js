@@ -4,60 +4,12 @@ import ProfileHomeButton from "../components/ProfileHomeButton";
 import ReadNextBackdrop from "../components/ReadNextBackdrop";
 import resources from "../data/design-index.json";
 import shell from "../stack.module.css";
-import styles from "../design-index.module.css";
+import layout from "../design-index.module.css";
+import styles from "../components/ReadNext.module.css";
 
 const index = [...resources].sort((a, b) =>
   a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true })
 );
-function Resource({ item, setHoveredLink, setFocusedLink }) {
-  const { origin, hostname } = new URL(item.url);
-  const [failed, setFailed] = useState(false);
-  const icon = useRef(null);
-
-  useEffect(() => {
-    // A cached failure can predate hydration and the React error handler.
-    if (icon.current?.complete && !icon.current.naturalWidth) setFailed(true);
-  }, []);
-
-  return (
-    <li className={styles.item}>
-      <a
-        className={styles.link}
-        href={item.url}
-        title={hostname.replace(/^www\./, "")}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-backdrop-row
-        onPointerEnter={event => {
-          if (event.pointerType !== "touch") setHoveredLink(event.currentTarget);
-        }}
-        onPointerLeave={() => setHoveredLink(null)}
-        onFocus={event => {
-          if (event.currentTarget.matches(":focus-visible")) setFocusedLink(event.currentTarget);
-        }}
-        onBlur={() => setFocusedLink(null)}
-      >
-        <span className={styles.icon} aria-hidden="true">
-          {failed ? item.name[0] : (
-            <img
-              ref={icon}
-              src={item.icon || origin + "/favicon.ico"}
-              referrerPolicy="no-referrer"
-              alt=""
-              width="20"
-              height="20"
-              onError={() => setFailed(true)}
-            />
-          )}
-        </span>
-        <strong className={styles.name}>{item.name}</strong>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </a>
-    </li>
-  );
-}
 
 function moveFocus(event) {
   if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -92,17 +44,29 @@ export default function DesignIndex() {
           <h1 className={shell.pageTitle}>Design Index</h1>
         </header>
         <div className={shell.tableWrap}>
-          <div className={styles.stage}>
+          <div className={layout.stage}>
             <ReadNextBackdrop contentRef={contentRef} activeLink={hoveredLink || focusedLink} />
-            <div ref={contentRef} className={styles.directory}>
+            <div ref={contentRef} className={styles.inner}>
               <ul className={styles.list} onKeyDown={moveFocus}>
                 {index.map(item => (
-                  <Resource
-                    key={item.url}
-                    item={item}
-                    setHoveredLink={setHoveredLink}
-                    setFocusedLink={setFocusedLink}
-                  />
+                  <li key={item.url} className={styles.item}>
+                    <a
+                      className={styles.link}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onPointerEnter={event => {
+                        if (event.pointerType !== "touch") setHoveredLink(event.currentTarget);
+                      }}
+                      onPointerLeave={() => setHoveredLink(null)}
+                      onFocus={event => {
+                        if (event.currentTarget.matches(":focus-visible")) setFocusedLink(event.currentTarget);
+                      }}
+                      onBlur={() => setFocusedLink(null)}
+                    >
+                      <span className={styles.title}>{item.name}</span>
+                    </a>
+                  </li>
                 ))}
               </ul>
             </div>
