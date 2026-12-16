@@ -1,5 +1,27 @@
 [
   {
+    "name": "Animations.dev",
+    "url": "https://animations.dev",
+    "description": "An interactive course on timing, easing and motion in web interfaces.",
+    "category": "Learning",
+    "tags": [
+      "Animation",
+      "Web"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Deck.Gallery",
+    "url": "https://www.deck.gallery",
+    "description": "Browse complete presentations or study a single slide’s layout.",
+    "category": "Inspiration",
+    "tags": [
+      "Slides",
+      "Presentations"
+    ],
+    "added": "2026-12-16"
+  },
+  {
     "name": "Design Engineering 101: Typeahead",
     "url": "https://blog.florianschulz.info/2025/10/typeahead/?ref=sidebar",
     "description": "Florian Schulz breaks down how typing selects an item in a list.",
@@ -22,6 +44,17 @@
     "added": "2026-12-16"
   },
   {
+    "name": "Invisible Details of Interaction Design",
+    "url": "https://rauno.me/craft/interaction-design",
+    "description": "Rauno Freiberg uses interactive examples to show what makes gestures feel natural.",
+    "category": "Interaction",
+    "tags": [
+      "Gestures",
+      "Craft"
+    ],
+    "added": "2026-12-16"
+  },
+  {
     "name": "iOS Icon Gallery",
     "url": "https://www.iosicongallery.com/",
     "description": "Browse app icons side by side to see what reads at a glance.",
@@ -33,6 +66,17 @@
     "added": "2026-12-16"
   },
   {
+    "name": "Laws of UX",
+    "url": "https://lawsofux.com",
+    "description": "A guide to the psychology behind how people perceive and use interfaces.",
+    "category": "Reference",
+    "tags": [
+      "Psychology",
+      "Usability"
+    ],
+    "added": "2026-12-16"
+  },
+  {
     "name": "Lenis",
     "url": "https://www.lenis.dev/",
     "description": "A smooth scrolling library for synchronizing motion with the page.",
@@ -40,6 +84,17 @@
     "tags": [
       "JavaScript",
       "Scrolling"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Limit the Number of Details",
+    "url": "https://design.lightspark.com/limit-the-number-of-details?ref=sidebar",
+    "description": "Lightspark explores how designers decide which details to leave out.",
+    "category": "Reading",
+    "tags": [
+      "Simplicity",
+      "Craft"
     ],
     "added": "2026-12-16"
   },
@@ -62,6 +117,39 @@
     "tags": [
       "WebGL",
       "Effects"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Staff Design",
+    "url": "https://staff.design",
+    "description": "Interviews with designers who grew their careers as individual contributors.",
+    "category": "Reading",
+    "tags": [
+      "Careers",
+      "Interviews"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "The Shape of AI",
+    "url": "https://www.shapeof.ai",
+    "description": "Explore how AI products handle prompts, feedback and user control.",
+    "category": "Reference",
+    "tags": [
+      "AI",
+      "UX patterns"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Where Are Our Design Heroes?",
+    "url": "https://vanschneider.com/blog/where-are-our-design-heroes/",
+    "description": "Tobias van Schneider reflects on the designers we look up to and why.",
+    "category": "Reading",
+    "tags": [
+      "Culture",
+      "Essay"
     ],
     "added": "2026-12-16"
   }
