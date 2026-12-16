@@ -38,10 +38,15 @@ export default function DesignIndex() {
         <title>Design Index — Danny Ohana</title>
         <meta name="description" content="A growing collection of design resources, tools and people collected by Danny Ohana." />
       </Head>
-      <main className={shell.page + " " + shell.loaded}>
-        <header className={shell.pageHeader}>
+      <main className={shell.page + " " + shell.loaded + " " + layout.page}>
+        <header className={shell.pageHeader + " " + layout.header}>
           <div className={shell.profileHomeButton}><ProfileHomeButton /></div>
-          <h1 className={shell.pageTitle}>Design Index</h1>
+          <div>
+            <h1 className={shell.pageTitle}>Design Index</h1>
+            <p className={layout.subtitle}>
+              Articles and resources I&apos;d recommend to others because I haven&apos;t been able to forget about them.
+            </p>
+          </div>
         </header>
         <div className={shell.tableWrap}>
           <div className={layout.stage}>
