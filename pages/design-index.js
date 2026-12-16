@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
 import ProfileHomeButton from "../components/ProfileHomeButton";
+import ReadNextBackdrop from "../components/ReadNextBackdrop";
 import resources from "../data/design-index.json";
 import shell from "../stack.module.css";
 import styles from "../design-index.module.css";
@@ -8,7 +9,7 @@ import styles from "../design-index.module.css";
 const index = [...resources].sort((a, b) =>
   a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true })
 );
-function Resource({ item }) {
+function Resource({ item, setHoveredLink, setFocusedLink }) {
   const { origin, hostname } = new URL(item.url);
   const [failed, setFailed] = useState(false);
   const icon = useRef(null);
@@ -20,7 +21,22 @@ function Resource({ item }) {
 
   return (
     <li className={styles.item}>
-      <a className={styles.link} href={item.url} title={hostname.replace(/^www\./, "")} target="_blank" rel="noopener noreferrer">
+      <a
+        className={styles.link}
+        href={item.url}
+        title={hostname.replace(/^www\./, "")}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-backdrop-row
+        onPointerEnter={event => {
+          if (event.pointerType !== "touch") setHoveredLink(event.currentTarget);
+        }}
+        onPointerLeave={() => setHoveredLink(null)}
+        onFocus={event => {
+          if (event.currentTarget.matches(":focus-visible")) setFocusedLink(event.currentTarget);
+        }}
+        onBlur={() => setFocusedLink(null)}
+      >
         <span className={styles.icon} aria-hidden="true">
           {failed ? item.name[0] : (
             <img
@@ -58,6 +74,10 @@ function moveFocus(event) {
 }
 
 export default function DesignIndex() {
+  const contentRef = useRef(null);
+  const [hoveredLink, setHoveredLink] = useState(null);
+  const [focusedLink, setFocusedLink] = useState(null);
+
   useEffect(() => {
     document.body.classList.add("loaded", "stack-page");
     return () => document.body.classList.remove("stack-page");
@@ -75,14 +95,20 @@ export default function DesignIndex() {
           <h1 className={shell.pageTitle}>Design Index</h1>
         </header>
         <div className={shell.tableWrap}>
-          <div className={styles.directory}>
-            <div className={styles.label}>
-              <span>{index.length} {index.length === 1 ? "resource" : "resources"}</span>
-              <span>A–Z</span>
+          <div className={styles.stage}>
+            <ReadNextBackdrop contentRef={contentRef} activeLink={hoveredLink || focusedLink} />
+            <div ref={contentRef} className={styles.directory}>
+              <ul className={styles.list} onKeyDown={moveFocus}>
+                {index.map(item => (
+                  <Resource
+                    key={item.url}
+                    item={item}
+                    setHoveredLink={setHoveredLink}
+                    setFocusedLink={setFocusedLink}
+                  />
+                ))}
+              </ul>
             </div>
-            <ul className={styles.list} onKeyDown={moveFocus}>
-              {index.map(item => <Resource key={item.url} item={item} />)}
-            </ul>
           </div>
         </div>
       </main>
