@@ -68,6 +68,8 @@
 
 /* Respect user's browser default font size — never hard-code px on root */
 html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     font-size: 100%;
     background-color: var(--background-color);
 }
