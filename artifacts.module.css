@@ -26,7 +26,7 @@
   min-height: 36px;
   padding: 0 12px;
   text-decoration: none;
-  font-size: var(--fs-eyebrow);
+  font-size: var(--fs-12);
   line-height: 1;
   letter-spacing: var(--tr-eyebrow);
   text-transform: uppercase;
@@ -52,7 +52,7 @@
 .pageTitle {
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: var(--fs-h3);
+  font-size: var(--fs-heading);
   line-height: var(--lh-h3);
   letter-spacing: var(--tr-h3);
   text-wrap: balance;
@@ -273,7 +273,7 @@
   flex: 0 0 auto;
   margin: 12px 0 0;
   padding: 0 12px;
-  font-size: var(--fs-caption);
+  font-size: var(--fs-12);
   line-height: var(--lh-caption);
   letter-spacing: var(--tr-eyebrow);
   color: var(--primary-color);
@@ -399,7 +399,6 @@
   .pageNavLink {
     min-height: 32px;
     padding: 0 8px;
-    font-size: 11px;
   }
 
   .pageNavBack {
@@ -409,7 +408,7 @@
   .counter {
     top: max(10px, env(safe-area-inset-top));
     left: max(10px, env(safe-area-inset-left));
-    font-size: 14px;
+    font-size: var(--fs-14);
     padding: 8px 16px;
   }
 
@@ -457,7 +456,6 @@
   }
 
   .lightboxCaption {
-    font-size: 12px;
     padding: 0 10px;
     margin-top: 15px;
     text-transform: uppercase;
@@ -599,7 +597,7 @@
 }
 
 .caption {
-  font-size: var(--fs-caption);
+  font-size: var(--fs-12);
   line-height: var(--lh-caption);
   letter-spacing: var(--tr-eyebrow);
   color: #7877719c;
@@ -657,7 +655,7 @@
 }
 
 .featuredArtifact .featuredCaption {
-  font-size: var(--fs-caption);
+  font-size: var(--fs-12);
   line-height: var(--lh-caption);
   letter-spacing: var(--tr-eyebrow);
   color: #787771;
@@ -704,13 +702,13 @@
 
 @media (min-width: 768px) {
   .featuredArtifact .featuredCaption {
-    font-size: var(--fs-caption);
+    font-size: var(--fs-12);
   }
 }
 
 .year {
   opacity: 0.6;
-  font-size: var(--fs-caption);
+  font-size: var(--fs-12);
   font-variant-numeric: tabular-nums;
 }
 

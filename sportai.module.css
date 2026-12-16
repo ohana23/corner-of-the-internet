@@ -2,19 +2,10 @@
     --sportai-border: color-mix(in srgb, var(--primary-color) 14%, transparent);
     --sportai-muted: color-mix(in srgb, var(--primary-color) 58%, transparent);
     --article-divider-space: 76px;
-    --fs-display: 1rem;
-    --fs-h1: 1rem;
-    --fs-h2: 1rem;
-    --fs-h3: 1rem;
-    --fs-h4: 1rem;
-    --fs-body-lg: 1rem;
-    --fs-body: 1rem;
-    --fs-caption: 1rem;
-    --fs-eyebrow: 1rem;
     width: min(1180px, 100%);
     margin: 0 auto;
     padding-top: 48px;
-    font-size: 1rem;
+    font-size: var(--fs-16);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
 }
@@ -73,7 +64,7 @@
     gap: 6px;
     margin-top: 24px;
     color: var(--primary-color);
-    font-size: 1rem;
+    font-size: var(--fs-16);
     font-weight: var(--fw-medium);
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--primary-color) 35%, transparent);
@@ -96,7 +87,7 @@
     gap: 18px;
     padding: 12px 0;
     border-bottom: 1px solid var(--sportai-border);
-    font-size: 1rem;
+    font-size: var(--fs-16);
     line-height: var(--lh-body);
 }
 
@@ -150,7 +141,7 @@
     flex: 0 0 auto;
     padding: 7px 10px;
     color: var(--sportai-muted);
-    font-size: 1rem;
+    font-size: var(--fs-16);
     line-height: var(--lh-body);
     text-decoration: none;
     border-radius: 999px;
@@ -183,7 +174,7 @@
 .sectionHeading h2 {
     margin: 0 0 24px;
     color: var(--primary-color);
-    font-size: 1.25rem;
+    font-size: var(--fs-20);
     font-weight: var(--fw-medium);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
@@ -203,7 +194,7 @@
 
 .sectionContent p,
 .sectionContent li {
-    font-size: 1rem;
+    font-size: var(--fs-16);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
 }
@@ -240,7 +231,7 @@
     max-width: 58ch;
     margin: 34px 0;
     padding: 0 0 0 24px;
-    font-size: 1rem;
+    font-size: var(--fs-16);
     font-weight: var(--fw-medium);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
@@ -250,7 +241,7 @@
 .pullquote {
     max-width: 65ch !important;
     margin: 32px 0 !important;
-    font-size: 1rem !important;
+    font-size: var(--fs-16) !important;
     font-weight: var(--fw-medium);
     line-height: var(--lh-body) !important;
     letter-spacing: var(--tr-body) !important;
@@ -273,7 +264,7 @@
     margin: 0;
     padding: 24px;
     background: var(--card-background);
-    font-size: 1rem !important;
+    font-size: var(--fs-16) !important;
     line-height: var(--lh-body) !important;
 }
 
@@ -296,7 +287,7 @@
     max-width: 65ch;
     margin-top: 12px;
     color: var(--sportai-muted);
-    font-size: 1rem;
+    font-size: var(--fs-16);
     line-height: var(--lh-body);
 }
 
@@ -351,7 +342,7 @@
 
 .note p {
     margin: 0;
-    font-size: 1rem !important;
+    font-size: var(--fs-16) !important;
 }
 
 .moreWork {
@@ -374,7 +365,7 @@
 .reviews h3,
 .galleryGroup h3 {
     margin: 0 0 32px;
-    font-size: 1rem;
+    font-size: var(--fs-16);
     font-weight: var(--fw-medium);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
@@ -392,7 +383,7 @@
     background: var(--card-background);
     border: 1px solid var(--sportai-border);
     border-radius: 16px;
-    font-size: 1rem;
+    font-size: var(--fs-16);
     line-height: var(--lh-body);
     box-shadow: 0 8px 24px color-mix(in srgb, var(--primary-color) 5%, transparent);
 }
