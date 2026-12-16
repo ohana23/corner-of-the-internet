@@ -1,3 +1,20 @@
+main.page {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+header.header {
+  padding-block: 12px;
+}
+
+.subtitle {
+  max-width: none;
+  margin: 2px 0 0;
+  color: color-mix(in srgb, var(--primary-color) 72%, transparent);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .stage {
   position: relative;
   isolation: isolate;
