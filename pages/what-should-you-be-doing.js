@@ -77,15 +77,16 @@ export default function WhatShouldIBeDoingPage() {
               <p>
                 It helps to have that accountability. That’s why I think people
                 who truly believe in a god are more likely to act as if
-                someone’s watching. I felt that much more strongly as a kid. I
-                wanted to do good because I believed God was watching me.
+                someone’s watching. I felt that much more strongly as a kid.
               </p>
 
               <p>
-                I feel something similar around my friends. Sometimes all it
-                takes is for a friend to ask what I’m up to this week. If the
-                only honest answer I can give is “Probably going to sit on the
-                couch and scroll,” I’m a lot more likely to make plans.
+                I wanted to do good for the god I believed was watching me. I
+                feel something similar when I&apos;m around people and friends.
+                When I have people who keep me accountable, or even more
+                simply, who ask me what my plan is for the week, I act more
+                accordingly and do things that don&apos;t seem like a waste of
+                time.
               </p>
 
               <p>
