@@ -90,15 +90,6 @@
     "added": "2026-12-16"
   },
   {
-    "name": "Shader Lab",
-    "url": "https://eng.basement.studio/tools/shader-lab",
-    "tags": [
-      "WebGL",
-      "Effects"
-    ],
-    "added": "2026-12-16"
-  },
-  {
     "name": "Staff Design",
     "url": "https://staff.design",
     "tags": [
