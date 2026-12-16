@@ -399,7 +399,7 @@
   .pageNavLink {
     min-height: 32px;
     padding: 0 8px;
-    font-size: 11px;
+    font-size: var(--fs-caption);
   }
 
   .pageNavBack {
@@ -409,7 +409,7 @@
   .counter {
     top: max(10px, env(safe-area-inset-top));
     left: max(10px, env(safe-area-inset-left));
-    font-size: 14px;
+    font-size: var(--fs-small);
     padding: 8px 16px;
   }
 
@@ -457,7 +457,7 @@
   }
 
   .lightboxCaption {
-    font-size: 12px;
+    font-size: var(--fs-caption);
     padding: 0 10px;
     margin-top: 15px;
     text-transform: uppercase;
