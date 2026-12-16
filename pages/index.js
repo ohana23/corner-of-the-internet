@@ -789,7 +789,7 @@ function HomePage() {
           <div className={styles.descriptionText}>
             <p>
               I design and build software for people working in the real&nbsp;world.
-              Currently at{" "}
+              At{" "}
               <span className={styles.company}>
                 <Tooltip
                   content="Work coming soon"
@@ -816,12 +816,12 @@ function HomePage() {
                   </span>
                 </Tooltip>,
               </span>{" "}
-              where I lead design for the Media team, building camera and photo
-              tools for construction teams.
+              I lead design for the Media team, building camera and photo
+              tools for construction crews. I’m also exploring new ways for people
+              to interact with construction software through Procore&nbsp;AI&nbsp;Go.
             </p>
             <p>
-              I was previously the Founding Design Engineer at a sports
-              analytics startup called{" "}
+              Previously, I was the founding design engineer at{" "}
               <span className={styles.company}>
                 <Tooltip content="See the work" id="sportai-tooltip">
                   <a
@@ -830,9 +830,10 @@ function HomePage() {
                   >
                     SportAI
                   </a>
-                </Tooltip>.
+                </Tooltip>,
               </span>{" "}
-              Before that, I was a Full Stack Engineer at{" "}
+              a sports analytics startup, and before that I was a full‑stack
+              engineer at{" "}
               <span className={styles.company}>
                 <Tooltip content="See the work" id="geico-tooltip">
                   <a
@@ -845,9 +846,10 @@ function HomePage() {
               </span>
             </p>
             <p>
-              You can usually find me on my laptop in a coffee shop near Ft.&nbsp;Lauderdale.
-              I’m a self‑teacher and comedian at&nbsp;heart. Where others
-              search for truth, I search for&nbsp;laughs.
+              You’ll usually find me on my laptop in a coffee shop near
+              Fort&nbsp;Lauderdale. I’m a self‑teacher and a comedian at&nbsp;heart.
+              Where others search for truth, I search for&nbsp;laughs. There’s more
+              truth in the laughs&nbsp;anyway.
             </p>
           </div>
           <p className={styles.updatedAt}>Updated Nov 2026</p>

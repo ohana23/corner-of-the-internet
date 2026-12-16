@@ -437,12 +437,13 @@
 
 .descriptionText p {
     margin: 0;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
     text-wrap: pretty;
-    text-wrap: balance;
 }
 
 .descriptionText p + p {
-    margin-top: 0.8em;
+    margin-top: 1em;
 }
 
 .company {
@@ -458,10 +459,11 @@
 }
 
 .linkButton {
-    color: color-mix(in srgb, var(--primary-color) 65%, transparent);
+    color: color-mix(in srgb, var(--primary-color) 85%, transparent);
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
     transition: color 0.2s ease, text-decoration-color 0.2s ease;
     cursor: pointer;
 }
