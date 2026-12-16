@@ -13,6 +13,18 @@ export const writing = [
     },
   },
   {
+    title: "Quick question... what should you be doing?",
+    subtitle: "Imagine a specter over your shoulder watching you on your computer.",
+    url: "/what-should-you-be-doing",
+    external: false,
+    publishedAt: "2025-12-23",
+    image: {
+      src: "/what-should-you-be-doing.svg",
+      width: 640,
+      height: 400,
+    },
+  },
+  {
     title: "Designers Should Help Build the Real Thing",
     subtitle: "All designers used to be engineers.",
     url: "/designers-should-help-build-the-real-thing",
