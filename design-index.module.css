@@ -50,15 +50,9 @@
 
 .icon img { object-fit: contain; }
 
-.copy {
-  display: grid;
-  gap: 4px;
-  font-size: var(--fs-14);
+.name {
   line-height: 1.45;
   overflow-wrap: anywhere;
-}
-
-.copy strong {
   font-size: var(--fs-16);
   color: #28282b;
   letter-spacing: var(--tr-h4);
@@ -73,8 +67,7 @@
 }
 
 @media (max-width: 44rem) {
-  .link { gap: 12px; align-items: start; }
-  .link svg { margin-top: 4px; }
+  .link { gap: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
