@@ -50,10 +50,7 @@ function Resource({ item, setHoveredLink, setFocusedLink }) {
             />
           )}
         </span>
-        <span className={styles.copy}>
-          <strong>{item.name}</strong>
-          <span>{item.description}</span>
-        </span>
+        <strong className={styles.name}>{item.name}</strong>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
