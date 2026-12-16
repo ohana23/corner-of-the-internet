@@ -1,0 +1,156 @@
+[
+  {
+    "name": "Animate UI",
+    "url": "https://animate-ui.com/",
+    "description": "Animated React components you can copy into a project.",
+    "category": "Interaction",
+    "tags": [
+      "React",
+      "Motion"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Central Icon System",
+    "url": "https://centralicons.com/",
+    "description": "Compare the same symbol across weights and corner styles.",
+    "category": "Icons",
+    "tags": [
+      "Figma",
+      "Iconography"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Departure Mono",
+    "url": "https://departuremono.com/",
+    "description": "A pixel typeface inspired by early computer terminals.",
+    "category": "Typography",
+    "tags": [
+      "Monospace",
+      "Type specimen"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Design Engineering 101: Typeahead",
+    "url": "https://blog.florianschulz.info/2025/10/typeahead/?ref=sidebar",
+    "description": "Florian Schulz breaks down how typing selects an item in a list.",
+    "category": "Engineering",
+    "tags": [
+      "Keyboard",
+      "Accessibility"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Details That Make Interfaces Feel Better",
+    "url": "https://jakub.kr/writing/details-that-make-interfaces-feel-better",
+    "description": "Small fixes for uneven corners, awkward line breaks and jumpy numbers.",
+    "category": "Reading",
+    "tags": [
+      "CSS",
+      "Typography"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Gavin Nelson",
+    "url": "https://nelson.co/",
+    "description": "Mobile interfaces, interactions and app icons by Gavin Nelson.",
+    "category": "People",
+    "tags": [
+      "iOS",
+      "Icons"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Helena Zhang",
+    "url": "https://www.helenazhang.com/",
+    "description": "Product design and writing with an eye for iconography.",
+    "category": "People",
+    "tags": [
+      "Icons",
+      "Design systems"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "iOS Icon Gallery",
+    "url": "https://www.iosicongallery.com/",
+    "description": "Browse app icons side by side to see what reads at a glance.",
+    "category": "Inspiration",
+    "tags": [
+      "iOS",
+      "Icons"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Lenis",
+    "url": "https://www.lenis.dev/",
+    "description": "A smooth scrolling library for synchronizing motion with the page.",
+    "category": "Engineering",
+    "tags": [
+      "JavaScript",
+      "Scrolling"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Linear Mobile",
+    "url": "https://nelson.co/work/linear-26",
+    "description": "How Gavin Nelson made room for more destinations in a tab bar.",
+    "category": "Craft",
+    "tags": [
+      "iOS",
+      "Navigation"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Lucide Animated",
+    "url": "https://lucide-animated.com/",
+    "description": "Preview and copy animated Lucide icons for React.",
+    "category": "Icons",
+    "tags": [
+      "React",
+      "Motion"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Product Design Portfolios",
+    "url": "https://brianlovin.com/writing/product-design-portfolios-B57IXLJ",
+    "description": "Brian Lovin’s collection of portfolios from product designers.",
+    "category": "Inspiration",
+    "tags": [
+      "Portfolios",
+      "People"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Shader Lab",
+    "url": "https://eng.basement.studio/tools/shader-lab",
+    "description": "Mix bloom, distortion and scan lines in a live shader playground.",
+    "category": "Tools",
+    "tags": [
+      "WebGL",
+      "Effects"
+    ],
+    "added": "2026-12-16"
+  },
+  {
+    "name": "Shift Nudge",
+    "url": "https://shiftnudge.com/",
+    "description": "A course on type, color and layout for interface designers.",
+    "category": "Learning",
+    "tags": [
+      "Course",
+      "UI design"
+    ],
+    "added": "2026-12-16"
+  }
+]

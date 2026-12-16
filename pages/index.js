@@ -876,6 +876,9 @@ function HomePage() {
             >
               <span>Tools I Use</span>
             </a>
+            <a href="/design-index" className={styles.navButton}>
+              <span>Design Index</span>
+            </a>
             <a href="/hn" className={styles.navButton}>
               <span>Hacker News</span>
             </a>
