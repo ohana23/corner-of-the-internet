@@ -6,8 +6,17 @@
   margin-block: 40px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgb(0 0 0 / 5%);
-  color: #171717;
+  background: linear-gradient(
+    to bottom,
+    #2f60ff,
+    #9bb7ff 24%,
+    #c4d5ff 50%,
+    #fff
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 55%),
+    0 5px 18px rgb(48 94 225 / 13%);
+  color: #091b48;
   font-size: var(--fs-14);
   font-weight: var(--fw-body);
   line-height: 1.25rem;
@@ -23,16 +32,18 @@
 
 .action,
 .callout svg {
-  color: #666;
+  color: #293e77;
 }
 
 .callout svg {
   flex: none;
 }
 
-.callout:hover,
-.callout:focus-visible {
-  background: rgb(0 0 0 / 8%);
+.callout:hover .action,
+.callout:focus-visible .action {
+  color: #091b48;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .callout:focus-visible {
