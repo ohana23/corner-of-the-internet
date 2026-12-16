@@ -110,6 +110,37 @@ function Comments({ items, depth = 0 }) {
   );
 }
 
+function returnToComment(pane, accordion, delta) {
+  const start = pane.scrollTop;
+  // Account for the shorter scroll range when this is the last thread.
+  const limit = pane.scrollHeight - pane.clientHeight - accordion.offsetHeight;
+  const target = Math.max(0, Math.min(start + delta, limit));
+  if (target >= start) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    pane.scrollTop = target;
+    return;
+  }
+
+  const started = performance.now();
+  const controller = new AbortController();
+  let frame;
+  function stop() {
+    cancelAnimationFrame(frame);
+    controller.abort();
+  }
+  for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    pane.addEventListener(event, stop, { passive: true, signal: controller.signal });
+  }
+
+  function step(now) {
+    const t = Math.max(0, Math.min(1, (now - started) / 180));
+    pane.scrollTop = target + (start - target) * (1 - t) ** 3;
+    if (t < 1) frame = requestAnimationFrame(step);
+    else stop();
+  }
+  frame = requestAnimationFrame(step);
+}
+
 function Comment({ item, depth }) {
   const [open, setOpen] = useState(false);
   const [visited, setVisited] = useState(false);
@@ -134,7 +165,7 @@ function Comment({ item, depth }) {
     const keepToggle = button.getBoundingClientRect().bottom - viewport.bottom + 16;
     const delta = Math.min(0, Math.max(alignParent, keepToggle));
     button.focus({ preventScroll: true });
-    if (delta < 0) pane.scrollTop += delta;
+    returnToComment(pane, button.nextElementSibling, delta);
     setOpen(false);
   }
 
