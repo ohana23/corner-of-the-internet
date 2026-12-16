@@ -44,7 +44,7 @@ export default function DesignIndex() {
           <div>
             <h1 className={shell.pageTitle}>Design Index</h1>
             <p className={layout.subtitle}>
-              Articles and resources I&apos;d recommend to others because I haven&apos;t been able to forget about them.
+              Articles and resources I&apos;d recommend to others.
             </p>
           </div>
         </header>
