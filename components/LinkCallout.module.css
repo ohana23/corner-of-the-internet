@@ -35,6 +35,10 @@
   overflow-wrap: anywhere;
 }
 
+.action {
+  opacity: 0.7;
+}
+
 .callout svg {
   color: #19376d;
   flex: none;
