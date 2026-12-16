@@ -102,7 +102,7 @@
     border-bottom: 1px solid var(--line);
     background: color-mix(in srgb, var(--background-color) 90%, transparent);
     color: var(--muted);
-    font-size: 1rem;
+    font-size: var(--fs-16);
     font-weight: var(--fw-body);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
@@ -124,7 +124,7 @@
     padding: 13px 20px;
     border-bottom: 1px solid
         color-mix(in srgb, var(--primary-color) 9%, transparent);
-    font-size: 1rem;
+    font-size: var(--fs-16);
     font-weight: var(--fw-body);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--tr-body);
@@ -195,7 +195,7 @@
     align-items: center;
     justify-content: center;
     color: var(--muted);
-    font-size: 0.7rem;
+    font-size: var(--fs-12);
     font-weight: 600;
     line-height: 1;
     pointer-events: none;
@@ -211,7 +211,7 @@
     display: inline-block;
     padding: 2px 9px;
     border-radius: 4px;
-    font-size: var(--fs-eyebrow);
+    font-size: var(--fs-12);
     font-weight: var(--fw-medium);
     letter-spacing: var(--tr-caption);
     line-height: 1.6;

@@ -1,8 +1,4 @@
 .page {
-    --fs-h3: 1rem;
-    --fs-body: 1rem;
-    --fs-caption: 1rem;
-    --fs-eyebrow: 1rem;
     --line: color-mix(in srgb, var(--primary-color) 14%, transparent);
     --muted: color-mix(in srgb, var(--primary-color) 55%, transparent);
     --faint: color-mix(in srgb, var(--primary-color) 35%, transparent);
@@ -66,7 +62,7 @@
 
 .titleRow h1 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-16);
     font-weight: 500;
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
@@ -123,7 +119,7 @@
     border-bottom: 1px solid var(--line);
     background: rgb(0 0 0 / 2%);
     color: var(--muted);
-    font-size: var(--fs-body);
+    font-size: var(--fs-16);
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: var(--tr-caption);
@@ -186,7 +182,7 @@
 .coordinates {
     color: var(--faint);
     font-family: var(--font-sans);
-    font-size: var(--fs-caption);
+    font-size: var(--fs-16);
     line-height: 1.25;
     letter-spacing: var(--tr-caption);
 }
@@ -203,7 +199,7 @@
 }
 
 .placeName {
-    font-size: var(--fs-body);
+    font-size: var(--fs-16);
     font-weight: 500;
     line-height: var(--lh-body);
 }
@@ -253,7 +249,7 @@
     margin-top: 1px;
     margin-bottom: 10px;
     color: var(--primary-color);
-    font-size: var(--fs-body);
+    font-size: var(--fs-16);
     font-weight: 500;
     line-height: var(--lh-body);
 }
@@ -262,7 +258,7 @@
     margin-top: 0;
     margin-bottom: 16px;
     color: var(--primary-color);
-    font-size: var(--fs-body);
+    font-size: var(--fs-16);
     line-height: var(--lh-body);
 }
 
@@ -270,7 +266,7 @@
     margin-top: 0;
     margin-bottom: 18px;
     color: var(--faint);
-    font-size: var(--fs-caption);
+    font-size: var(--fs-16);
 }
 
 .globeStage {
@@ -293,7 +289,7 @@
     justify-content: space-between;
     color: var(--muted);
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: var(--fs-16);
     font-weight: var(--fw-body);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
@@ -449,7 +445,7 @@
     max-width: clamp(104px, 13vw, 148px);
     color: #fff;
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     line-height: 1.08;
     letter-spacing: 0.005em;
@@ -553,7 +549,7 @@
 
     .titleRow h1 {
         flex: 1 1 auto;
-        font-size: var(--fs-body);
+        font-size: var(--fs-16);
         line-height: var(--lh-body);
     }
 
@@ -664,7 +660,7 @@
 
     .mobileStageTitle strong {
         overflow: hidden;
-        font-size: var(--fs-body);
+        font-size: var(--fs-16);
         font-weight: 500;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -682,7 +678,7 @@
         );
         color: var(--primary-color);
         font: inherit;
-        font-size: var(--fs-caption);
+        font-size: var(--fs-16);
         font-weight: 500;
         cursor: pointer;
     }
@@ -704,7 +700,7 @@
             transparent
         );
         color: var(--muted);
-        font-size: var(--fs-caption);
+        font-size: var(--fs-16);
         line-height: 1;
         white-space: nowrap;
         transform: translateX(-50%);
@@ -764,7 +760,7 @@
         max-width: none;
         margin: 0 0 2px;
         color: var(--muted);
-        font-size: var(--fs-caption);
+        font-size: var(--fs-16);
         font-weight: 500;
         line-height: var(--lh-caption);
         letter-spacing: var(--tr-caption);
@@ -773,7 +769,7 @@
     .mobileSheetHeading h2 {
         margin: 0;
         color: var(--primary-color);
-        font-size: var(--fs-h3);
+        font-size: var(--fs-16);
         font-weight: 500;
         line-height: var(--lh-h3);
         letter-spacing: var(--tr-h3);
@@ -798,7 +794,7 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         color: var(--muted);
-        font-size: var(--fs-body);
+        font-size: var(--fs-16);
         line-height: var(--lh-body);
         scrollbar-width: thin;
     }
@@ -808,7 +804,7 @@
         margin: 0 0 10px;
         color: var(--faint);
         font-family: var(--font-sans);
-        font-size: var(--fs-caption);
+        font-size: var(--fs-16);
         line-height: var(--lh-caption);
         letter-spacing: var(--tr-caption);
     }
@@ -833,7 +829,7 @@
         );
         color: var(--primary-color);
         font: inherit;
-        font-size: var(--fs-caption);
+        font-size: var(--fs-16);
         font-weight: 500;
         cursor: pointer;
     }
@@ -841,7 +837,7 @@
     .mobilePlaceActions span {
         min-width: 58px;
         color: var(--faint);
-        font-size: var(--fs-caption);
+        font-size: var(--fs-16);
         text-align: center;
     }
 
@@ -881,7 +877,7 @@
     }
 
     .mobileExploreBar strong {
-        font-size: var(--fs-body);
+        font-size: var(--fs-16);
         font-weight: 500;
         line-height: var(--lh-body);
     }
@@ -890,7 +886,7 @@
         margin-top: 4px;
         overflow: hidden;
         color: var(--muted);
-        font-size: var(--fs-caption);
+        font-size: var(--fs-16);
         line-height: 1.2;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -923,7 +919,6 @@
 
     .globeLabel {
         max-width: 112px;
-        font-size: 11px;
     }
 
     .mobileStageHeader {
