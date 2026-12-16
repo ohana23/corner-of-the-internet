@@ -596,6 +596,17 @@ function DeltaphotoPlayground() {
   );
 }
 
+function PackageCallout() {
+  return (
+    <LinkCallout
+      href="https://www.npmjs.com/package/deltaphoto"
+      action="View package."
+    >
+      Deltaphoto is available on npm.
+    </LinkCallout>
+  );
+}
+
 export default function DeltaphotoPage() {
   useEffect(() => {
     document.body.classList.add("loaded");
@@ -661,12 +672,7 @@ export default function DeltaphotoPage() {
                 The finished API is only two required props. Everything else is
                 an optional refinement for a particular comparison.
               </p>
-              <LinkCallout
-                href="https://www.npmjs.com/package/deltaphoto"
-                action="View package."
-              >
-                Deltaphoto is available on npm.
-              </LinkCallout>
+              <PackageCallout />
               <CodeBlock label="Terminal">{installExample}</CodeBlock>
               <CodeBlock label="Example.tsx">{basicExample}</CodeBlock>
               <p>
@@ -762,6 +768,7 @@ export default function DeltaphotoPage() {
                 This page remains the source of truth for how the component is
                 meant to work.
               </p>
+              <PackageCallout />
             </section>
           </article>
         </div>
