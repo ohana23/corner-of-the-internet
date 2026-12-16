@@ -433,7 +433,20 @@
     font-size: var(--fs-16);
     line-height: var(--lh-body);
     letter-spacing: var(--tr-body);
+}
+
+.descriptionText p {
+    margin: 0;
     text-wrap: pretty;
+    text-wrap: balance;
+}
+
+.descriptionText p + p {
+    margin-top: 0.8em;
+}
+
+.company {
+    white-space: nowrap;
 }
 
 .updatedAt {
