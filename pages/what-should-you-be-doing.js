@@ -94,7 +94,7 @@ export default function WhatShouldYouBeDoingPage() {
 
               <p>
                 But going back to the beginning, when you’re on your laptop,
-                what should you be computer?
+                what should you be doing?
               </p>
             </div>
           </article>
