@@ -3,7 +3,6 @@
     "name": "Animations.dev",
     "url": "https://animations.dev",
     "description": "An interactive course on timing, easing and motion in web interfaces.",
-    "category": "Learning",
     "tags": [
       "Animation",
       "Web"
@@ -14,7 +13,6 @@
     "name": "Deck.Gallery",
     "url": "https://www.deck.gallery",
     "description": "Browse complete presentations or study a single slide’s layout.",
-    "category": "Inspiration",
     "tags": [
       "Slides",
       "Presentations"
@@ -25,7 +23,6 @@
     "name": "Design Engineering 101: Typeahead",
     "url": "https://blog.florianschulz.info/2025/10/typeahead/?ref=sidebar",
     "description": "Florian Schulz breaks down how typing selects an item in a list.",
-    "category": "Engineering",
     "tags": [
       "Keyboard",
       "Accessibility"
@@ -36,7 +33,6 @@
     "name": "Details That Make Interfaces Feel Better",
     "url": "https://jakub.kr/writing/details-that-make-interfaces-feel-better",
     "description": "Small fixes for uneven corners, awkward line breaks and jumpy numbers.",
-    "category": "Reading",
     "tags": [
       "CSS",
       "Typography"
@@ -47,7 +43,6 @@
     "name": "Invisible Details of Interaction Design",
     "url": "https://rauno.me/craft/interaction-design",
     "description": "Rauno Freiberg uses interactive examples to show what makes gestures feel natural.",
-    "category": "Interaction",
     "tags": [
       "Gestures",
       "Craft"
@@ -58,7 +53,6 @@
     "name": "iOS Icon Gallery",
     "url": "https://www.iosicongallery.com/",
     "description": "Browse app icons side by side to see what reads at a glance.",
-    "category": "Inspiration",
     "tags": [
       "iOS",
       "Icons"
@@ -69,7 +63,6 @@
     "name": "Laws of UX",
     "url": "https://lawsofux.com",
     "description": "A guide to the psychology behind how people perceive and use interfaces.",
-    "category": "Reference",
     "tags": [
       "Psychology",
       "Usability"
@@ -80,7 +73,6 @@
     "name": "Lenis",
     "url": "https://www.lenis.dev/",
     "description": "A smooth scrolling library for synchronizing motion with the page.",
-    "category": "Engineering",
     "tags": [
       "JavaScript",
       "Scrolling"
@@ -91,7 +83,6 @@
     "name": "Limit the Number of Details",
     "url": "https://design.lightspark.com/limit-the-number-of-details?ref=sidebar",
     "description": "Lightspark explores how designers decide which details to leave out.",
-    "category": "Reading",
     "tags": [
       "Simplicity",
       "Craft"
@@ -102,7 +93,6 @@
     "name": "Lucide Animated",
     "url": "https://lucide-animated.com/",
     "description": "Preview and copy animated Lucide icons for React.",
-    "category": "Icons",
     "tags": [
       "React",
       "Motion"
@@ -113,7 +103,6 @@
     "name": "Shader Lab",
     "url": "https://eng.basement.studio/tools/shader-lab",
     "description": "Mix bloom, distortion and scan lines in a live shader playground.",
-    "category": "Tools",
     "tags": [
       "WebGL",
       "Effects"
@@ -124,7 +113,6 @@
     "name": "Staff Design",
     "url": "https://staff.design",
     "description": "Interviews with designers who grew their careers as individual contributors.",
-    "category": "Reading",
     "tags": [
       "Careers",
       "Interviews"
@@ -135,7 +123,6 @@
     "name": "The Shape of AI",
     "url": "https://www.shapeof.ai",
     "description": "Explore how AI products handle prompts, feedback and user control.",
-    "category": "Reference",
     "tags": [
       "AI",
       "UX patterns"
@@ -146,7 +133,6 @@
     "name": "Where Are Our Design Heroes?",
     "url": "https://vanschneider.com/blog/where-are-our-design-heroes/",
     "description": "Tobias van Schneider reflects on the designers we look up to and why.",
-    "category": "Reading",
     "tags": [
       "Culture",
       "Essay"
