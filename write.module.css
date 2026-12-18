@@ -280,3 +280,40 @@
   max-width: 45%;
   text-align: right;
 }
+
+.entry, .manage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.entry {
+  margin-bottom: 8px;
+}
+.entry .row {
+  min-width: 0;
+  flex: 1;
+  margin-bottom: 0;
+}
+.entry .row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manage {
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.app button.danger {
+  color: #b32221;
+  background: transparent;
+  min-height: 44px;
+}
+.app button.danger:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .app button.danger {
+    color: #ff988c;
+  }
+}

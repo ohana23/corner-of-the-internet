@@ -2,9 +2,10 @@ import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
 import { configured, authorized, localTest } from "../lib/write/auth";
 import { webReady, xReady } from "../lib/write/publish";
-import { openDrafts, readPhoto, save } from "../lib/write/drafts";
+import { openDrafts, readPhoto, save, replaceLocal } from "../lib/write/drafts";
 import { paragraphs, thread, weight, slug } from "../lib/write/text";
 import {
+  afterRemoval,
   creationTime,
   isPublished,
   entries,
@@ -133,6 +134,7 @@ function Editor({ webReady, xReady, testing, configured }) {
   if (!d) return <p role="status">{error || "Opening drafts…"}</p>;
 
   function go(next) {
+    note("");
     show(next);
     select(null);
     warn("");
@@ -218,13 +220,13 @@ function Editor({ webReady, xReady, testing, configured }) {
       if (web) {
         note("Publishing…");
         const { title, subtitle, body, image } = row;
-        const { url } = await send(testing ? "test-website" : "website", {
+        const { url, publicationId } = await send(testing ? "test-website" : "website", {
           title,
           subtitle,
           body,
           image,
         });
-        row = { ...row, url };
+        row = { ...row, url, publicationId };
         await update({}, row);
       }
       if (x) {
@@ -249,6 +251,58 @@ function Editor({ webReady, xReady, testing, configured }) {
       stop.current = false;
     }
   }
+  async function remove(row, restore = false) {
+    if (busy || stop.current || (!row.url && isPublished(row))) return;
+    const name = row.title.trim() || row.body.trim().slice(0, 60) || "Untitled";
+    const action = restore ? "Unpublish" : row.url ? "Delete permanently" : "Delete draft";
+    const detail = !row.url
+      ? "This deletes the draft and its photo from this device. You can’t undo this."
+      : restore
+      ? "Remove the article from your website and keep the text and photo in Drafts on this device."
+      : "Remove the article and its unshared photo from your website and delete this device’s website copy. Git history and copies on other devices remain.";
+    const extra = row.sent.length ? " Your X posts and their local record will stay." : "";
+    if (!window.confirm(action + " — “" + name + "”?\n\n" + detail + extra)) return;
+    stop.current = true;
+    lock(true);
+    warn("");
+    note(restore ? "Unpublishing…" : "Deleting…");
+    let committed = false;
+    try {
+      const replacements = afterRemoval(row, restore, fresh);
+      if (row.url && !testing) {
+        // Confirm durable storage before taking the public copy down.
+        if (restore) await save(row);
+        const { title, subtitle, body, image, url, publicationId } = row;
+        const result = await send(restore ? "unpublish" : "delete-website", {
+          title, subtitle, body, image, url, publicationId,
+        });
+        if (result.removed !== url) throw Error("Check the website before retrying.");
+        committed = true;
+      }
+      try {
+        await replaceLocal(row.id, replacements);
+      } catch {
+        if (!committed) throw Error("Couldn’t update drafts on this device. Try again.");
+        // The published row is still stored. Keep it available for recovery.
+        throw Error("Website removal committed, but local storage failed. Open the saved record and use Duplicate as draft to recover it.");
+      }
+      list((rows) => resume([...replacements, ...rows.filter((item) => item.id !== row.id)], fresh));
+      if (latest.current?.id === row.id) {
+        latest.current = null;
+        setSaveFailed(false);
+      }
+      go(restore || !row.url ? "drafts" : "published");
+      if (committed) note("Deploying…");
+    } catch (e) {
+      note("");
+      warn(e.message || "Couldn’t update the article.");
+      window.scrollTo(0, 0);
+    } finally {
+      lock(false);
+      stop.current = false;
+    }
+  }
+
   function format(mark) {
     const { start, end } = selection;
     update({
@@ -341,7 +395,8 @@ function Editor({ webReady, xReady, testing, configured }) {
                 : "Published from this device"}
             </p>
             {visible.map((row) => (
-              <button className={s.row} key={row.id} onClick={() => open(row)}>
+              <div className={s.entry} key={row.id}>
+                <button className={s.row} onClick={() => open(row)}>
                 <span>
                   {row.title.trim() ||
                     row.body.trim().slice(0, 60) ||
@@ -349,6 +404,13 @@ function Editor({ webReady, xReady, testing, configured }) {
                 </span>
                 {isPublished(row) && <small>{destinations(row)}</small>}
               </button>
+              {view === "drafts" && (
+                <button className={s.danger} disabled={busy} onClick={() => remove(row)}
+                  aria-label={"Delete draft “" + (row.title.trim() || row.body.slice(0, 40) || "Untitled") + "”"}>
+                  Delete draft
+                </button>
+              )}
+              </div>
             ))}
             {configured && (
               <form method="post" action="/api/write/logout">
@@ -660,6 +722,17 @@ function Editor({ webReady, xReady, testing, configured }) {
             >
               Duplicate as draft
             </button>
+            {d.url && (
+              <div className={s.manage}>
+                <button disabled={busy || !webReady} onClick={() => remove(d, true)}>
+                  Unpublish
+                </button>
+                <button className={s.danger} disabled={busy || !webReady} onClick={() => remove(d)}>
+                  Delete permanently
+                </button>
+                {!webReady && <p>Connect GitHub publishing to manage website posts.</p>}
+              </div>
+            )}
           </main>
         )}
       </div>
