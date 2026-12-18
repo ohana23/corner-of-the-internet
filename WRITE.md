@@ -1,6 +1,6 @@
 # Write
 
-Open `/write` on the canonical site host. Website posts and X posts are separate actions. A title is optional for X. Review shows the article template or an editable thread. Use the X preview for **Publish to both**, which commits the website first and then posts to X. An accepted commit still needs a successful production deployment.
+Open `/write` on the canonical site host. Website posts and X posts are separate actions. A title is optional for X. Review shows the article template or an editable thread. Use the X preview for **Publish to both**, which commits the website first and then posts to X. The editor checks the article’s revision for up to two minutes after GitHub accepts the commit. If it is still pending, use **Check again**.
 
 ## Test on your Mac
 
@@ -34,10 +34,11 @@ The editor checks GitHub user ID 14277557 and signs a 30-day HTTP-only cookie. U
 
 - Drafts autosave in this browser's IndexedDB. They remain on this device after sign-out. Clearing site data removes drafts and local publishing progress. Use a trusted device. Opening the editor requires a connection.
 - Blank lines separate paragraphs. Use **Bold** or *Italic* on a selection, or type Markdown emphasis and `## ` headings. Review renders the formatting.
-- Drop, paste or pick one JPEG, PNG or WebP up to 3 MB. The original file, including embedded location metadata if present, becomes public on website publication. Remove sensitive metadata before choosing a photo. The caption and alt fields apply to the website. Choose its paragraph position and attach or detach it on the X preview separately.
+- Place the cursor in the body and paste or pick photos, or drop them between words. Each JPEG, PNG or WebP can be up to 3 MB. The original file, including embedded location metadata if present, becomes public on website publication. Remove sensitive metadata before choosing a photo. The caption and alt fields apply to the website. The X preview lets you attach or detach the first photo.
 - The X preview starts from the body alone. Editing the body rebuilds the thread. Counts are estimates for complex emoji and links. X can reject individual posts. Publishing uses paid requests, and posts containing URLs may cost more.
 - Each accepted reply ID is saved locally. If a request times out, check X before resuming. A post may have succeeded without returning its ID. A partially published thread cannot be rolled back by the editor.
-- Articles use `/w/<slug>`. Existing titles with the same slug are protected from overwrites. For corrections to published articles, edit their files in GitHub.
+- Articles use `/w/<slug>`. Existing titles with the same slug are protected from overwrites. From **Published**, choose an article and **Edit article**. Review and publish changes to keep its URL and publication date. Revisions stay in local drafts until published. If another device publishes a revision first, the editor blocks the stale update.
+- Published loads website articles from GitHub. Custom pages and Substack entries link to their originals. X history remains local. Use **Website** to go home or **Account** to sign out.
 
 ## Checks
 

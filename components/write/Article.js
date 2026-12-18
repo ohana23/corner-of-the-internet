@@ -15,7 +15,7 @@ export default function Article({ post }) {
     { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }
   );
   const blocks = paragraphs(body);
-  const at = Math.min(blocks.length, Number(image?.position) || 0);
+  const images = post.images || (image ? [image] : []);
   return (
     <>
       <main className={styles.page} style={{ overflowWrap: "anywhere" }}>
@@ -28,8 +28,8 @@ export default function Article({ post }) {
             <div className={styles.body}>
               {[...blocks, null].map((p, i) => (
                 <Fragment key={i}>
-                  {image && i === at && (
-                    <figure className={styles.articleImage}>
+                  {images.filter(pic => Math.min(blocks.length, pic.position || 0) === i).map((image, n) => (
+                    <figure key={n} className={styles.articleImage}>
                       <Image
                         src={image.src}
                         alt={image.alt}
@@ -37,7 +37,7 @@ export default function Article({ post }) {
                         height={image.height}
                         layout="responsive"
                         unoptimized={image.src.startsWith("data:")}
-                        priority
+                        priority={image === images[0]}
                       />
                       {image.caption && (
                         <figcaption style={{ fontSize: 14, marginTop: 8 }}>
@@ -45,7 +45,7 @@ export default function Article({ post }) {
                         </figcaption>
                       )}
                     </figure>
-                  )}
+                  ))}
                   {p &&
                     (p.startsWith("## ") ? (
                       <h2><Inline text={p.slice(3)} /></h2>

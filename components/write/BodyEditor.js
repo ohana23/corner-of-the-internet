@@ -34,7 +34,7 @@ function position(bar, range) {
   bar.style.visibility = "visible";
 }
 
-export default function BodyEditor({ value, onChange }) {
+export default function BodyEditor({ value, onChange, index, last, remember }) {
   const root = useRef(null);
   const bar = useRef(null);
   const saved = useRef(null);
@@ -62,6 +62,8 @@ export default function BodyEditor({ value, onChange }) {
   function capture() {
     if (editing.current || bar.current?.contains(document.activeElement)) return;
     const selection = window.getSelection();
+    if (selection?.rangeCount && root.current.contains(selection.getRangeAt(0).startContainer))
+      remember(root.current, selection.getRangeAt(0).cloneRange());
     if (!selection?.rangeCount || selection.isCollapsed ||
         !root.current.contains(selection.anchorNode) ||
         !root.current.contains(selection.focusNode) || !selection.toString().trim()) {
@@ -159,6 +161,8 @@ export default function BodyEditor({ value, onChange }) {
     <>
       <div
         ref={root}
+        data-part={index}
+        data-last={last}
         className={article.body + " " + s.editor}
         role="textbox"
         aria-label="Body"

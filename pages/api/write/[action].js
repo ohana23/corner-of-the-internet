@@ -6,7 +6,7 @@ import {
   origin,
   set,
 } from "../../../lib/write/auth";
-import { website, tweet, removeWebsite } from "../../../lib/write/publish";
+import { website, tweet, removeWebsite, library, stage } from "../../../lib/write/publish";
 
 export const config = { api: { bodyParser: { sizeLimit: "4.4mb" } } };
 
@@ -45,6 +45,8 @@ export default async function handle(req, res) {
       set(res, "", 0);
       return res.redirect(303, "/write");
     }
+    if (action === "library") return res.json(await library(req.body));
+    if (action === "photo") return res.json(await stage(req.body));
     if (action === "unpublish" || action === "delete-website")
       return res.json(await removeWebsite(req.body, action === "unpublish"));
     if (action !== "website" && action !== "tweet")

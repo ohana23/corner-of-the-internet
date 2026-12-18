@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { configured, authorized, localTest } from "../lib/write/auth";
 import { webReady, xReady } from "../lib/write/publish";
 import { openDrafts, readPhoto, save, replaceLocal } from "../lib/write/drafts";
-import { paragraphs, thread, weight, slug } from "../lib/write/text";
+import { thread, weight, slug } from "../lib/write/text";
 import {
   afterRemoval,
   creationTime,
@@ -12,7 +12,9 @@ import {
   resume,
   destinations,
 } from "../lib/write/library";
-import BodyEditor from "../components/write/BodyEditor";
+import Story, { pictures } from "../components/write/Story";
+import Deployment from "../components/write/Deployment";
+import { writing } from "../data/writing";
 import { forThread } from "../lib/write/inline";
 import header from "../components/ArticleHeader.module.css";
 import article from "../writing-article.module.css";
@@ -116,6 +118,46 @@ function Field({ value, onChange, ...rest }) {
   );
 }
 
+function timestamp(value) {
+  if (!value) return "";
+  const dayOnly = typeof value === "string" && value.length === 10;
+  const date = new Date(dayOnly ? value + "T12:00:00" : value);
+  return <time dateTime={dayOnly ? value : date.toISOString()}>
+    {date.toLocaleString("en-US", { dateStyle: "medium", ...(!dayOnly && { timeStyle: "short" }) })}
+  </time>;
+}
+
+async function payload(row, testing) {
+  const { title, subtitle, body, editing, url, publicationId } = row;
+  const images = [];
+  for (const image of pictures(row)) {
+    if (testing) {
+      // Validate each original separately, just as in live publishing.
+      await send("test-website", { title, body, editing, image });
+    } else {
+      const { alt, caption, position } = image;
+      images.push({ ...await send("photo", image), alt, caption, position });
+    }
+  }
+  return { title, subtitle, body, editing, url, publicationId, images };
+}
+
+function publishedRows(rows, remote) {
+  const local = entries(rows, "published");
+  if (!remote) return local;
+  const sites = remote.map(post => {
+    const existing = local.find(r => r.url === post.url);
+    return { ...post, id: existing?.id || post.url, sent: existing?.sent || [], remote: true };
+  });
+  const other = local.filter(r => r.sent.length && !sites.some(p => p.url === r.url))
+    .map(r => ({ ...r, url: null }));
+  const legacy = writing.filter(p => !p.url.startsWith("/w/")).map(p => ({
+    ...p, legacy: true, sent: [], id: p.url,
+  }));
+  const date = r => new Date(r.firstPublished || r.publishedAt || r.time).getTime();
+  return [...sites, ...legacy, ...other].sort((a, b) => date(b) - date(a));
+}
+
 function Editor({ webReady, xReady, testing, configured }) {
   const [drafts, list] = useState([]);
   const [view, show] = useState("write");
@@ -124,6 +166,12 @@ function Editor({ webReady, xReady, testing, configured }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const [busy, lock] = useState(false);
   const picker = useRef();
+  const replacing = useRef(null);
+  function choosePhoto(index = null) {
+    replacing.current = index;
+    picker.current.multiple = index === null;
+    picker.current.click();
+  }
   const latest = useRef();
   const d = drafts[0];
   const stop = useRef(false);
@@ -134,9 +182,47 @@ function Editor({ webReady, xReady, testing, configured }) {
         warn("Local storage unavailable. Enable site storage to write.")
       );
   }, []);
+  const insert = useRef();
+  const [remote, setRemote] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const current = useRef();
+  current.current = { drafts, busy, view };
+  useEffect(() => {
+    if (view !== "published" || testing || !webReady) return;
+    let cancelled = false;
+    setLoading(true);
+    send("library", {}).then(posts => {
+      if (!cancelled) setRemote(posts);
+    }).catch(e => {
+      if (!cancelled) warn(e.message);
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [view, testing, webReady]);
+
+  useEffect(() => {
+    function restore({ state }) {
+      if (!state?.writer) return;
+      const { drafts, busy } = current.current;
+      if (busy || stop.current) return;
+      const { screen, id } = state.writer;
+      const row = drafts.find(r => r.id === id);
+      if (row) list([row, ...drafts.filter(r => r.id !== id)]);
+      const tab = ["drafts", "published"].includes(screen);
+      show(tab ? screen : !row ? "drafts" : isPublished(row) ?
+        (screen === "x" ? "x" : "done") : screen === "done" ? "write" : screen);
+      warn("");
+      note("");
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  useEffect(() => {
+    if (d) history.replaceState({ writer: { screen: view, id: d.id } }, "");
+  }, [view, d?.id]);
   if (!d) return <p role="status">{error || "Opening drafts…"}</p>;
 
-  function go(next) {
+  function go(next, row = d, replace = false) {
+    history[replace ? "replaceState" : "pushState"]({ writer: { screen: next, id: row.id } }, "");
     note("");
     show(next);
     warn("");
@@ -169,14 +255,44 @@ function Editor({ webReady, xReady, testing, configured }) {
     } else {
       update({}, row);
     }
-    go(isPublished(row) ? "done" : "write");
+    go(isPublished(row) ? "done" : "write", row);
   }
-  async function attach(file) {
-    if (!file || busy || view !== "write") return;
+  async function load(row) {
+    if (!row.remote) return open(row);
+    warn("");
+    lock(true);
+    note("Opening…");
+    try {
+      const post = await send("library", { url: row.url });
+      const images = await Promise.all(pictures(post).map(async image => ({
+        ...image, ...await send("library", { src: image.src }),
+      })));
+      const old = drafts.find(r => r.id === row.id);
+      open({ ...fresh(), ...post, id: row.id, images, image: images[0] || null,
+        sent: row.sent, posts: old?.posts || null, photoAt: old?.photoAt || 0 });
+    } catch (e) {
+      warn(e.message);
+      note("");
+    } finally {
+      lock(false);
+    }
+  }
+
+  function editPublished() {
+    const existing = drafts.find(r => r.editing?.url === d.url && !isPublished(r));
+    if (existing) return open(existing);
+    open({ ...fresh(), title: d.title, subtitle: d.subtitle, body: d.body,
+      images: pictures(d), image: d.image,
+      editing: { url: d.url, publicationId: d.publicationId, publishedAt: d.publishedAt } }, true);
+  }
+
+  async function attach(files, point, replacement = null) {
+    if (!files.length || busy || view !== "write") return;
     lock(true);
     warn("");
     try {
-      await update({ image: await readPhoto(file), photoAt: 0 });
+      const images = await Promise.all(Array.from(files, readPhoto));
+      insert.current?.(images, point, replacement);
     } catch (e) {
       warn(e.message);
     } finally {
@@ -195,7 +311,9 @@ function Editor({ webReady, xReady, testing, configured }) {
   const reviewing = view === "website" || view === "x";
   const frozen = isPublished(d);
   const library = view === "drafts" || view === "published";
-  const visible = library ? entries(drafts, view) : [];
+  const visible = view === "published"
+    ? publishedRows(drafts, testing ? null : remote || writing.filter(p => p.url.startsWith("/w/")))
+    : library ? entries(drafts, view) : [];
   const back =
     view === "done"
       ? "published"
@@ -204,7 +322,7 @@ function Editor({ webReady, xReady, testing, configured }) {
       : frozen
       ? "done"
       : "write";
-  const photo = (patch) => update({ image: { ...d.image, ...patch } });
+
   const changePosts = (next, at = d.photoAt) =>
     update({ posts: next, photoAt: at });
   async function publish(web, x) {
@@ -217,14 +335,18 @@ function Editor({ webReady, xReady, testing, configured }) {
       await update({}, row);
       if (web) {
         note("Publishing…");
-        const { title, subtitle, body, image } = row;
-        const { url, publicationId } = await send(testing ? "test-website" : "website", {
-          title,
-          subtitle,
-          body,
-          image,
-        });
-        row = { ...row, url, publicationId };
+        const result = await send(testing ? "test-website" : "website", await payload(row, testing));
+        const former = drafts.find(r => r.url === result.url && r.id !== row.id);
+        row = { ...row, ...result, editing: null };
+        if (!testing) setRemote(items => items && [
+          { ...result, title: row.title },
+          ...items.filter(item => item.url !== result.url),
+        ]);
+        if (former) {
+          const keep = former.sent.length ? [{ ...former, url: null }] : [];
+          await replaceLocal(former.id, [row, ...keep]);
+          list(rows => [...rows.filter(r => r.id !== former.id), ...keep]);
+        }
         await update({}, row);
       }
       if (x) {
@@ -239,9 +361,9 @@ function Editor({ webReady, xReady, testing, configured }) {
           await update({}, row);
         }
       }
-      go("done");
+      go("done", row, true);
     } catch (e) {
-      if (row.sent.length || row.url) go("done");
+      if (row.sent.length || row.url) go("done", row, true);
       warn(e.message || "Check both destinations before retrying.");
     } finally {
       note("");
@@ -254,10 +376,10 @@ function Editor({ webReady, xReady, testing, configured }) {
     const name = row.title.trim() || row.body.trim().slice(0, 60) || "Untitled";
     const action = restore ? "Unpublish" : row.url ? "Delete permanently" : "Delete draft";
     const detail = !row.url
-      ? "This deletes the draft and its photo from this device. You can’t undo this."
+      ? "This deletes the draft and its photos from this device. You can’t undo this."
       : restore
-      ? "Remove the article from your website and keep the text and photo in Drafts on this device."
-      : "Remove the article and its unshared photo from your website and delete this device’s website copy. Git history and copies on other devices remain.";
+      ? "Remove the article from your website and keep the text and photos in Drafts on this device."
+      : "Remove the article and its unshared photos from your website and delete this device’s website copy. Git history and copies on other devices remain.";
     const extra = row.sent.length ? " Your X posts and their local record will stay." : "";
     if (!window.confirm(action + " — “" + name + "”?\n\n" + detail + extra)) return;
     stop.current = true;
@@ -270,10 +392,9 @@ function Editor({ webReady, xReady, testing, configured }) {
       if (row.url && !testing) {
         // Confirm durable storage before taking the public copy down.
         if (restore) await save(row);
-        const { title, subtitle, body, image, url, publicationId } = row;
-        const result = await send(restore ? "unpublish" : "delete-website", {
-          title, subtitle, body, image, url, publicationId,
-        });
+        const { url } = row;
+        const result = await send(restore ? "unpublish" : "delete-website", await payload(row, false));
+        setRemote(items => items?.filter(p => p.url !== url) || null);
         if (result.removed !== url) throw Error("Check the website before retrying.");
         committed = true;
       }
@@ -289,7 +410,7 @@ function Editor({ webReady, xReady, testing, configured }) {
         latest.current = null;
         setSaveFailed(false);
       }
-      go(restore || !row.url ? "drafts" : "published");
+      go(restore || !row.url ? "drafts" : "published", row, true);
       if (committed) note("Deploying…");
     } catch (e) {
       note("");
@@ -304,6 +425,7 @@ function Editor({ webReady, xReady, testing, configured }) {
   return (
     <>
       <nav className={s.nav} aria-label="Writing">
+        {library ? <a className={s.home} href="/">‹ Website</a> :
         <button disabled={busy} onClick={() => go(back)}>
           {view === "write"
             ? "Drafts"
@@ -312,7 +434,7 @@ function Editor({ webReady, xReady, testing, configured }) {
             : reviewing && !frozen
             ? "‹ Edit"
             : "‹ Back"}
-        </button>
+        </button>}
         <small role="status">{status}</small>
         {view === "write" ? (
           <button
@@ -350,7 +472,7 @@ function Editor({ webReady, xReady, testing, configured }) {
             <div
               className={s.tabs}
               role="group"
-              aria-label="Writing on this device"
+              aria-label="Writing library"
             >
               <button
                 aria-pressed={view === "drafts"}
@@ -366,28 +488,29 @@ function Editor({ webReady, xReady, testing, configured }) {
               </button>
             </div>
             <p className={s.libraryNote}>
-              {!visible.length
-                ? view === "drafts"
-                  ? "No drafts on this device."
-                  : testing
-                  ? "No test publications yet."
-                  : "Nothing published from this device yet."
-                : view === "drafts"
-                ? "Saved on this device"
-                : testing
-                ? "Simulated on this device"
-                : "Published from this device"}
+              {view === "drafts" ? (visible.length ? "Saved on this device" : "No drafts on this device.") :
+                testing ? "Simulated on this device" : loading ? "Refreshing website posts…" :
+                !webReady ? "Connect GitHub to manage website articles." :
+                "Website archive · X history on this device"}
             </p>
             {visible.map((row) => (
               <div className={s.entry} key={row.id}>
-                <button className={s.row} onClick={() => open(row)}>
-                <span>
-                  {row.title.trim() ||
-                    row.body.trim().slice(0, 60) ||
-                    "Untitled"}
-                </span>
-                {isPublished(row) && <small>{destinations(row)}</small>}
-              </button>
+                {row.legacy ? (
+                  <a className={s.row} href={row.url}>
+                    <span>{row.title}<small>{timestamp(row.publishedAt)}</small></span>
+                    <small>{row.url.startsWith("/") ? "Website" : "Substack"} ↗</small>
+                  </a>
+                ) : (
+                  <button className={s.row} disabled={row.remote && !webReady} onClick={() => load(row)}>
+                    <span>{row.title.trim() || row.body.trim().slice(0, 60) || "Untitled"}
+                      <small>{row.editing ? "Revision · " : ""}
+                        {view === "drafts" ? "Edited " : "Published "}
+                        {timestamp(row.firstPublished || row.publishedAt || row.time)}
+                      </small>
+                    </span>
+                    {isPublished(row) && <small>{destinations(row)}</small>}
+                  </button>
+                )}
               {view === "drafts" && (
                 <button className={s.danger} disabled={busy} onClick={() => remove(row)}
                   aria-label={"Delete draft “" + (row.title.trim() || row.body.slice(0, 40) || "Untitled") + "”"}>
@@ -397,9 +520,16 @@ function Editor({ webReady, xReady, testing, configured }) {
               </div>
             ))}
             {configured && (
-              <form method="post" action="/api/write/logout">
-                <button>Sign out</button>
-              </form>
+              <details className={s.account}
+                onBlur={e => {
+                  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+                }}
+                onKeyDown={e => {
+                  if (e.key === "Escape") e.currentTarget.open = false;
+                }}>
+                <summary>Account</summary>
+                <form method="post" action="/api/write/logout"><button>Sign out</button></form>
+              </details>
             )}
           </main>
         )}
@@ -409,26 +539,26 @@ function Editor({ webReady, xReady, testing, configured }) {
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              attach(e.dataTransfer.files[0]);
+              attach(e.dataTransfer.files, [e.clientX, e.clientY]);
             }}
             onPaste={(e) => {
               if (e.clipboardData.files.length) {
                 e.preventDefault();
-                attach(e.clipboardData.files[0]);
+                attach(e.clipboardData.files);
               }
             }}
           >
             <div className={s.draftMeta}>
               <p className={header.eyebrow}>
-                {new Intl.DateTimeFormat("en-US", {
+                {d.editing ? "Editing published article" : new Intl.DateTimeFormat("en-US", {
                   month: "long", day: "numeric", year: "numeric",
                   timeZone: "America/New_York",
                 }).format(new Date())}
               </p>
               <div className={s.tools}>
                 <button
-                  onClick={() => picker.current.click()}
-                  aria-label={d.image ? "Replace photo" : "Add a photo"}
+                  onClick={() => choosePhoto()}
+                  aria-label="Add a photo"
                 >
                   <svg
                     width="19"
@@ -442,7 +572,7 @@ function Editor({ webReady, xReady, testing, configured }) {
                     <circle cx="9" cy="10" r="1.5" />
                     <path d="m4 18 5-4 3 2 5-5 4 4" />
                   </svg>
-                  {d.image ? "Replace photo" : "Add a photo"}
+                  Add a photo
                 </button>
               </div>
             </div>
@@ -462,51 +592,15 @@ function Editor({ webReady, xReady, testing, configured }) {
             />
             <input
               hidden
-              type="file"
+              type="file" multiple
               ref={picker}
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
-                attach(e.target.files[0]);
+                attach(e.target.files, null, replacing.current);
                 e.target.value = "";
               }}
             />
-            {d.image && (
-              <div className={s.photo}>
-                <img src={d.image.src} alt={d.image.alt} />
-                <input
-                  placeholder="Caption"
-                  aria-label="Caption"
-                  value={d.image.caption}
-                  onChange={(e) => photo({ caption: e.target.value })}
-                />
-                <input
-                  placeholder="Alt text"
-                  aria-label="Alt text"
-                  value={d.image.alt}
-                  onChange={(e) => photo({ alt: e.target.value })}
-                />
-                <select
-                  aria-label="Photo position"
-                  value={Math.min(d.image.position, paragraphs(d.body).length)}
-                  onChange={(e) => photo({ position: Number(e.target.value) })}
-                >
-                  <option value={0}>Before text</option>
-                  {paragraphs(d.body).map((p, i) => (
-                    <option key={i} value={i + 1}>
-                      After paragraph {i + 1}
-                    </option>
-                  ))}
-                </select>
-                <button onClick={() => update({ image: null })}>
-                  Remove photo
-                </button>
-              </div>
-            )}
-            <BodyEditor
-              key={d.id}
-              value={d.body}
-              onChange={(body) => update({ body, posts: null, photoAt: 0 })}
-            />
+            <Story key={d.id} row={d} insert={insert} replace={choosePhoto} onChange={update} />
           </main>
         )}
         {reviewing && (
@@ -527,8 +621,8 @@ function Editor({ webReady, xReady, testing, configured }) {
                 <Article
                   post={{
                     ...d,
-                    url: "/w/" + slug(d.title),
-                    publishedAt: new Intl.DateTimeFormat("sv-SE", {
+                    url: d.editing?.url || "/w/" + slug(d.title),
+                    publishedAt: d.editing?.publishedAt || new Intl.DateTimeFormat("sv-SE", {
                       timeZone: "America/New_York",
                     }).format(new Date()),
                   }}
@@ -536,6 +630,7 @@ function Editor({ webReady, xReady, testing, configured }) {
               )
             ) : (
               <main className={s.thread}>
+                {pictures(d).length > 1 && <p className={s.libraryNote}>Only the first photo will be included on X.</p>}
                 {posts.map((t, i) => (
                   <section className={s.post} key={i}>
                     <span className={s.number}>{i + 1}</span>
@@ -618,7 +713,7 @@ function Editor({ webReady, xReady, testing, configured }) {
                   disabled={busy || !canWeb}
                   onClick={() => publish(true, false)}
                 >
-                  {webReady ? "Publish to website" : "GitHub setup required"}
+                  {!webReady ? "GitHub setup required" : d.editing ? "Publish changes" : "Publish to website"}
                 </button>
               ) : (
                 <button
@@ -650,11 +745,19 @@ function Editor({ webReady, xReady, testing, configured }) {
           <main className={s.sheet}>
             <h1>{partial ? "Thread paused" : d.title || "Posted to X"}</h1>
             {testing && d.url && <p>Website test passed · {d.url}</p>}
-            {!testing && d.url && (
-              <p>
-                Committed to GitHub. <a href={d.url}>View article</a> once
-                deployment finishes.
-              </p>
+            {d.url && (
+              <>
+                <p className={s.libraryNote}>
+                  Published {timestamp(d.firstPublished || d.publishedAt || d.time)}
+                  {d.updated && d.updated !== d.firstPublished && <> · Updated {timestamp(d.updated)}</>}
+                </p>
+                {!testing && (d.updated ?
+                  <Deployment key={d.publicationId} url={d.url} revision={d.publicationId} /> :
+                  <p><a href={d.url}>View article</a></p>)}
+                <button className={s.primary} disabled={!webReady || busy} onClick={editPublished}>
+                  {drafts.some(r => r.editing?.url === d.url && !isPublished(r)) ? "Continue editing" : "Edit article"}
+                </button>
+              </>
             )}
             {testing && !!d.sent.length && (
               <p>
@@ -681,6 +784,11 @@ function Editor({ webReady, xReady, testing, configured }) {
                 open(
                   {
                     ...d,
+                    editing: null,
+                    firstPublished: null,
+                    publishedAt: null,
+                    updated: null,
+                    publicationId: null,
                     id: crypto.randomUUID(),
                     createdAt: Date.now(),
                     url: null,

@@ -146,6 +146,45 @@ async function main() {
     }),
     /Choose/
   );
+  const { stage, library } = require("../lib/write/publish");
+  requests.length = 0;
+  global.fetch = mock([head, index([metadata]), head, index([metadata]), index(article)]);
+  assert.deepEqual(await library({}), [metadata]);
+  assert.deepEqual(await library({ url: article.url }), article);
+  global.fetch = mock([{ sha: "first" }, { sha: "second" }]);
+  const one = await stage(image);
+  const two = await stage(image);
+  const revision = {
+    title: "Renamed", subtitle: "New subtitle", body: "First\n\nSecond",
+    editing: published, images: [{ ...one, position: 1 }, { ...two, position: 2 }],
+  };
+  global.fetch = mock([]);
+  await assert.rejects(website({ ...revision, images: [{ ...one, sha: "other" }] }), /Invalid photo/);
+  global.fetch = mock([head, index([metadata]), index(article)]);
+  await assert.rejects(website({ ...revision, editing: { ...published, publicationId: "stale" } }), /newer/);
+  requests.length = 0;
+  global.fetch = mock([head, index([other, metadata]), index(article),
+    { sha: "tree" }, { sha: "new" }, {}]);
+  const result = await website(revision);
+  assert.equal(result.url, published.url);
+  assert.notEqual(result.publicationId, published.publicationId);
+  assert.equal(result.firstPublished, published.firstPublished);
+  const updatedTree = requests.find(r => r.url.endsWith("git/trees")).data.tree;
+  const edited = JSON.parse(updatedTree.find(r => r.path === "data/posts/a-thought.json").content);
+  assert.equal(edited.publishedAt, article.publishedAt);
+  assert.equal(edited.title, revision.title);
+  assert.deepEqual(edited.images.map(i => i.position), [1, 2]);
+  assert.notEqual(edited.images[0].src, edited.images[1].src);
+  assert(updatedTree.some(r => r.path === "public/writing/a-thought.png" && r.sha === null));
+  const updatedIndex = JSON.parse(updatedTree.find(r => r.path === "data/posts.json").content);
+  assert.deepEqual(updatedIndex.map(r => r.url), [other.url, article.url]);
+  requests.length = 0;
+  global.fetch = mock([head, index(updatedIndex), index(edited), { sha: "first" }, { sha: "second" },
+    { sha: "tree" }, { sha: "gone" }, {}]);
+  await removeWebsite({ ...revision, ...result });
+  const deleted = requests.find(r => r.url.endsWith("git/trees")).data.tree;
+  assert.equal(deleted.filter(r => r.path.startsWith("public/") && r.sha === null).length, 2);
+  console.log("PASS — GitHub archive, stable URLs and dates, conflicts, signed uploads and multi-photo cleanup");
   requests.length = 0;
   global.fetch = mock([
     { data: { id: "9" } },
