@@ -270,6 +270,7 @@ function Editor({ webReady, xReady, testing, configured }) {
         <small role="status">{status}</small>
         {view === "write" ? (
           <button
+            key="review"
             disabled={busy || !d.body.trim()}
             className={s.primary}
             onClick={() => go(d.title.trim() ? "website" : "x")}
@@ -277,7 +278,7 @@ function Editor({ webReady, xReady, testing, configured }) {
             Review
           </button>
         ) : (
-          <button disabled={busy} onClick={() => open(fresh())}>
+          <button key="new-draft" disabled={busy} onClick={() => open(fresh())}>
             New draft
           </button>
         )}

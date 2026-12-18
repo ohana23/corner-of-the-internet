@@ -84,6 +84,14 @@
 .nav button:first-child {
   margin-left: -14px;
 }
+/* Swap header actions without blending the old button into the new one. */
+.nav button:last-child {
+  transition: none;
+}
+.nav .primary:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--ink) 45%, var(--paper));
+}
 .sheet,
 .thread {
   max-width: 608px;
