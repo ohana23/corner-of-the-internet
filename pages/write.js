@@ -4,6 +4,12 @@ import { configured, authorized, localTest } from "../lib/write/auth";
 import { webReady, xReady } from "../lib/write/publish";
 import { openDrafts, readPhoto, save } from "../lib/write/drafts";
 import { paragraphs, thread, weight, slug } from "../lib/write/text";
+import {
+  isPublished,
+  entries,
+  resume,
+  destinations,
+} from "../lib/write/library";
 import Article from "../components/write/Article";
 import s from "../write.module.css";
 
@@ -116,7 +122,7 @@ function Editor({ webReady, xReady, testing, configured }) {
   const stop = useRef(false);
   useEffect(() => {
     openDrafts(testing)
-      .then((rows) => list(rows.length ? rows : [fresh()]))
+      .then((rows) => list(resume(rows, fresh)))
       .catch(() =>
         warn("Local storage unavailable. Enable site storage to write.")
       );
@@ -145,9 +151,13 @@ function Editor({ webReady, xReady, testing, configured }) {
     );
     return pending;
   }
-  function open(row) {
-    update({}, row);
-    go(row.sent.length || row.url ? "done" : "write");
+  function open(row, duplicate = false) {
+    if (!duplicate) {
+      list((rows) => [row, ...rows.filter((item) => item.id !== row.id)]);
+    } else {
+      update({}, row);
+    }
+    go(isPublished(row) ? "done" : "write");
   }
   async function attach(file) {
     if (!file || busy || view !== "write") return;
@@ -175,7 +185,17 @@ function Editor({ webReady, xReady, testing, configured }) {
     posts.every((t) => t.trim() && weight(t) <= 280);
   const partial = d.sent.length > 0 && d.sent.length < posts.length;
   const reviewing = view === "website" || view === "x";
-  const frozen = !!(d.url || d.sent.length);
+  const frozen = isPublished(d);
+  const library = view === "drafts" || view === "published";
+  const visible = library ? entries(drafts, view) : [];
+  const back =
+    view === "done"
+      ? "published"
+      : view === "write"
+      ? "drafts"
+      : frozen
+      ? "done"
+      : "write";
   const photo = (patch) => update({ image: { ...d.image, ...patch } });
   const changePosts = (next, at = d.photoAt) =>
     update({ posts: next, photoAt: at });
@@ -238,20 +258,11 @@ function Editor({ webReady, xReady, testing, configured }) {
   return (
     <>
       <nav className={s.nav} aria-label="Writing">
-        <button
-          disabled={busy}
-          onClick={() =>
-            go(
-              frozen && view !== "done"
-                ? "done"
-                : view === "write" || view === "done"
-                ? "drafts"
-                : "write"
-            )
-          }
-        >
-          {view === "write" || view === "done"
+        <button disabled={busy} onClick={() => go(back)}>
+          {view === "write"
             ? "Drafts"
+            : view === "done"
+            ? "Published"
             : reviewing && !frozen
             ? "‹ Edit"
             : "‹ Back"}
@@ -287,17 +298,47 @@ function Editor({ webReady, xReady, testing, configured }) {
         </p>
       )}
       <div inert={busy ? "" : undefined}>
-        {view === "drafts" && (
+        {library && (
           <main className={s.sheet}>
-            <h1>Drafts</h1>
-            <p className={s.muted}>Only on this device</p>
-            {drafts.map((row) => (
+            <div
+              className={s.tabs}
+              role="group"
+              aria-label="Writing on this device"
+            >
+              <button
+                aria-pressed={view === "drafts"}
+                onClick={() => go("drafts")}
+              >
+                Drafts
+              </button>
+              <button
+                aria-pressed={view === "published"}
+                onClick={() => go("published")}
+              >
+                Published
+              </button>
+            </div>
+            <p className={s.libraryNote}>
+              {!visible.length
+                ? view === "drafts"
+                  ? "No drafts on this device."
+                  : testing
+                  ? "No test publications yet."
+                  : "Nothing published from this device yet."
+                : view === "drafts"
+                ? "Saved on this device"
+                : testing
+                ? "Simulated on this device"
+                : "Published from this device"}
+            </p>
+            {visible.map((row) => (
               <button className={s.row} key={row.id} onClick={() => open(row)}>
-                <span>{row.title || row.body.slice(0, 60) || "Untitled"}</span>
-                <small>
-                  {row.url && "Website "}
-                  {row.sent.length ? "X · " + row.sent.length : ""}
-                </small>
+                <span>
+                  {row.title.trim() ||
+                    row.body.trim().slice(0, 60) ||
+                    "Untitled"}
+                </span>
+                {isPublished(row) && <small>{destinations(row)}</small>}
               </button>
             ))}
             {configured && (
@@ -596,7 +637,10 @@ function Editor({ webReady, xReady, testing, configured }) {
             )}
             <button
               onClick={() =>
-                open({ ...d, id: crypto.randomUUID(), url: null, sent: [] })
+                open(
+                  { ...d, id: crypto.randomUUID(), url: null, sent: [] },
+                  true
+                )
               }
             >
               Duplicate as draft
