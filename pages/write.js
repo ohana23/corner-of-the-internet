@@ -431,7 +431,7 @@ function Editor({ webReady, xReady, testing, configured }) {
             <div className={s.tools}>
               <button
                 onClick={() => picker.current.click()}
-                aria-label={d.image ? "Replace photo" : "Add photo"}
+                aria-label={d.image ? "Replace photo" : "Add a photo"}
               >
                 <svg
                   width="19"
@@ -445,7 +445,7 @@ function Editor({ webReady, xReady, testing, configured }) {
                   <circle cx="9" cy="10" r="1.5" />
                   <path d="m4 18 5-4 3 2 5-5 4 4" />
                 </svg>
-                {d.image ? "Replace" : "Photo"}
+                {d.image ? "Replace photo" : "Add a photo"}
               </button>
               {selection && (
                 <>

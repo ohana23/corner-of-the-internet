@@ -22,7 +22,7 @@
   font: 500 14px/1.3 var(--font-sans);
   color: inherit;
   border: 0;
-  background: none;
+  background: color-mix(in srgb, var(--ink) 9%, var(--paper));
   cursor: pointer;
   padding: 11px 15px;
   border-radius: 28px;
@@ -30,9 +30,19 @@
   text-decoration: none;
   transition: background 0.16s, opacity 0.16s;
 }
-.app button:hover,
-.app select {
-  background: var(--line);
+@media (hover: hover) {
+  .app button:where(:enabled:hover),
+  .app select:hover {
+    background: color-mix(in srgb, var(--ink) 15%, var(--paper));
+  }
+}
+.app button:where(:enabled:active) {
+  background: color-mix(in srgb, var(--ink) 20%, var(--paper));
+}
+.app button:focus-visible,
+.app select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 .app .primary,
 .app .primary:hover {
@@ -80,9 +90,6 @@
   z-index: 3;
   background: var(--paper);
   padding: 10px 0;
-}
-.nav button:first-child {
-  margin-left: -14px;
 }
 /* Swap header actions without blending the old button into the new one. */
 .nav button:last-child {
@@ -158,20 +165,24 @@
   gap: 7px;
   align-items: center;
   font-size: 13px;
-  padding: 8px;
-  opacity: 0.76;
+  padding: 8px 14px;
 }
-.tools button:first-child {
-  margin-left: -8px;
+.tools, .actions {
+  gap: 8px;
+}
+.photo > button,
+.sheet > button:not(.row),
+.sheet > form {
+  margin: 4px 6px 4px 0;
 }
 .app .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 18px 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
+  padding: 16px;
+  margin-bottom: 8px;
+  border-radius: 16px;
   text-align: left;
   font-size: 17px;
 }
@@ -184,6 +195,7 @@
 }
 .tabs button {
   min-width: 88px;
+  background: transparent;
 }
 .tabs [aria-pressed="true"] {
   background: var(--paper);
