@@ -107,6 +107,7 @@ function Editor({ webReady, xReady, testing, configured }) {
   const [view, show] = useState("write");
   const [error, warn] = useState("");
   const [status, note] = useState("");
+  const [saveFailed, setSaveFailed] = useState(false);
   const [busy, lock] = useState(false);
   const [selection, select] = useState(null);
   const picker = useRef();
@@ -132,15 +133,14 @@ function Editor({ webReady, xReady, testing, configured }) {
     const next = { ...base, ...patch, time: Date.now() };
     latest.current = next;
     list((rows) => [next, ...rows.filter((row) => row.id !== next.id)]);
-    note("Saving…");
+    // Autosave silently. Only the newest write can change the warning.
     const pending = save(next);
     pending.then(
       () => {
-        if (latest.current === next) note("Saved locally");
+        if (latest.current === next) setSaveFailed(false);
       },
       () => {
-        note("Save failed");
-        warn("Local save failed. Keep this tab open and copy your text.");
+        if (latest.current === next) setSaveFailed(true);
       }
     );
     return pending;
@@ -215,8 +215,8 @@ function Editor({ webReady, xReady, testing, configured }) {
     } catch (e) {
       if (row.sent.length || row.url) go("done");
       warn(e.message || "Check both destinations before retrying.");
-      note("");
     } finally {
+      note("");
       lock(false);
       stop.current = false;
     }
@@ -256,7 +256,7 @@ function Editor({ webReady, xReady, testing, configured }) {
             ? "‹ Edit"
             : "‹ Back"}
         </button>
-        <small role="status">{testing ? status || "Local test" : status}</small>
+        <small role="status">{status}</small>
         {view === "write" ? (
           <button
             disabled={busy || !d.body.trim()}
@@ -275,6 +275,11 @@ function Editor({ webReady, xReady, testing, configured }) {
         <div style={{ textAlign: "center", fontSize: 13 }}>
           Local test · Nothing will be published
         </div>
+      )}
+      {saveFailed && (
+        <p role="alert" className={s.error}>
+          Local save failed. Keep this tab open and copy your text.
+        </p>
       )}
       {error && (
         <p role="alert" className={s.error}>
