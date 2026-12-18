@@ -5,6 +5,7 @@ import { webReady, xReady } from "../lib/write/publish";
 import { openDrafts, readPhoto, save } from "../lib/write/drafts";
 import { paragraphs, thread, weight, slug } from "../lib/write/text";
 import {
+  creationTime,
   isPublished,
   entries,
   resume,
@@ -60,9 +61,11 @@ export default function Write(props) {
 }
 
 function fresh() {
+  const now = Date.now();
   return {
     id: crypto.randomUUID(),
-    time: Date.now(),
+    createdAt: now,
+    time: now,
     title: "",
     subtitle: "",
     body: "",
@@ -136,7 +139,12 @@ function Editor({ webReady, xReady, testing, configured }) {
     window.scrollTo(0, 0);
   }
   function update(patch, base = d) {
-    const next = { ...base, ...patch, time: Date.now() };
+    const next = {
+      ...base,
+      ...patch,
+      createdAt: creationTime(base),
+      time: Date.now(),
+    };
     latest.current = next;
     list((rows) => [next, ...rows.filter((row) => row.id !== next.id)]);
     // Autosave silently. Only the newest write can change the warning.
@@ -639,7 +647,13 @@ function Editor({ webReady, xReady, testing, configured }) {
             <button
               onClick={() =>
                 open(
-                  { ...d, id: crypto.randomUUID(), url: null, sent: [] },
+                  {
+                    ...d,
+                    id: crypto.randomUUID(),
+                    createdAt: Date.now(),
+                    url: null,
+                    sent: [],
+                  },
                   true
                 )
               }

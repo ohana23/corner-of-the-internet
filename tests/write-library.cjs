@@ -1,5 +1,10 @@
 const assert = require("node:assert/strict");
-const { entries, resume, destinations } = require("../lib/write/library");
+const {
+  creationTime,
+  entries,
+  resume,
+  destinations,
+} = require("../lib/write/library");
 
 const blank = {
   id: "empty",
@@ -16,6 +21,9 @@ const x = { ...draft, id: "x", posts: ["A thought"], sent: ["123"] };
 const both = { ...x, id: "both", url: web.url };
 const paused = { ...x, id: "paused", posts: ["A thought", "A follow-up"] };
 const rows = [web, x, both, paused, blank, draft, photo];
+rows.forEach((row, index) => {
+  row.time = rows.length - index;
+});
 
 assert.deepEqual(entries(rows, "drafts"), [draft, photo]);
 assert.deepEqual(entries(rows, "published"), [web, x, both, paused]);
@@ -31,3 +39,22 @@ assert.deepEqual(entries([duplicate, both], "drafts"), [duplicate]);
 console.log(
   "PASS — drafts, publications, paused threads, duplicates and reopen"
 );
+
+const older = { ...draft, createdAt: 10, time: 90 };
+const newer = { ...photo, createdAt: 20, time: 30 };
+assert.deepEqual(entries([older, newer], "drafts"), [newer, older]);
+assert.deepEqual(entries([newer, older], "drafts"), [newer, older]);
+assert.equal(resume([older, newer], () => blank)[0], older);
+const oldArticle = { ...web, createdAt: 10, time: 150 };
+const newArticle = { ...x, createdAt: 20, time: 45 };
+assert.deepEqual(entries([oldArticle, newArticle], "published"), [
+  newArticle,
+  oldArticle,
+]);
+const migrated = { ...web, createdAt: creationTime(web), time: 250 };
+assert.equal(creationTime(migrated), web.time);
+assert.deepEqual(entries([migrated, newArticle], "published"), [
+  newArticle,
+  migrated,
+]);
+console.log("PASS — creation order, resume, and legacy timestamps");
