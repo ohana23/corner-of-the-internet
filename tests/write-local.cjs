@@ -48,6 +48,8 @@ async function run() {
   assert.match(id, /^\d+$/);
   await post("test-tweet", { text: "next", previous: id });
   await post("test-tweet", { text: "x".repeat(281) }, 400);
+  await post("library", {}, 403);
+  await post("photo", {}, 403);
   await post("website", {}, 403);
   await post("tweet", {}, 403);
   req.headers.origin = "https://example.com";

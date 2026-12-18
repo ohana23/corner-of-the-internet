@@ -24,6 +24,7 @@ export default function Page({ post }) {
   return (
     <>
       <Head>
+        <meta name="article-revision" content={post.publicationId} />
         <title>{post.title} — Danny Ohana</title>
         <link rel="canonical" href={url} />
         <meta
