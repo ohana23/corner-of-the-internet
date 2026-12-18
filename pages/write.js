@@ -1,0 +1,584 @@
+import Head from "next/head";
+import { useEffect, useRef, useState } from "react";
+import { configured, authorized } from "../lib/write/auth";
+import { webReady, xReady } from "../lib/write/publish";
+import { openDrafts, readPhoto, save } from "../lib/write/drafts";
+import { paragraphs, thread, weight, slug } from "../lib/write/text";
+import Article from "../components/write/Article";
+import s from "../write.module.css";
+
+export function getServerSideProps({ req, res }) {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  const access = authorized(req);
+  return {
+    props: {
+      configured,
+      access,
+      webReady: access && webReady,
+      xReady: access && xReady,
+    },
+  };
+}
+
+export default function Write(props) {
+  useEffect(() => {
+    document.body.classList.add("loaded");
+  }, []);
+  return (
+    <div className={s.app}>
+      <Head>
+        <title>Write</title>
+        <link key="manifest" rel="manifest" href="/write.webmanifest" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+      </Head>
+      {props.access ? (
+        <Editor {...props} />
+      ) : (
+        <div className={s.login}>
+          <h1>Write</h1>
+          {props.configured ? (
+            <a className={s.primary} href="/api/write/login">
+              Sign in with GitHub
+            </a>
+          ) : (
+            <p>Private editor · Sign-in hasn’t been configured.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function fresh() {
+  return {
+    id: crypto.randomUUID(),
+    time: Date.now(),
+    title: "",
+    subtitle: "",
+    body: "",
+    image: null,
+    posts: null,
+    photoAt: 0,
+    sent: [],
+    url: null,
+  };
+}
+
+async function send(action, data) {
+  const r = await fetch("/api/write/" + action, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const value = await r.json();
+  if (!r.ok) throw Error(value.error || "Couldn’t publish.");
+  return value;
+}
+
+function Field({ value, onChange, ...rest }) {
+  const ref = useRef();
+  useEffect(() => {
+    const fit = () => {
+      const el = ref.current;
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + 2 + "px";
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [value]);
+  return (
+    <textarea
+      {...rest}
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+
+function Editor({ webReady, xReady }) {
+  const [drafts, list] = useState([]);
+  const [view, show] = useState("write");
+  const [error, warn] = useState("");
+  const [status, note] = useState("");
+  const [busy, lock] = useState(false);
+  const [selection, select] = useState(null);
+  const picker = useRef();
+  const latest = useRef();
+  const d = drafts[0];
+  const stop = useRef(false);
+  useEffect(() => {
+    openDrafts()
+      .then((rows) => list(rows.length ? rows : [fresh()]))
+      .catch(() =>
+        warn("Local storage unavailable. Enable site storage to write.")
+      );
+  }, []);
+  if (!d) return <p role="status">{error || "Opening drafts…"}</p>;
+
+  function go(next) {
+    show(next);
+    select(null);
+    warn("");
+    window.scrollTo(0, 0);
+  }
+  function update(patch, base = d) {
+    const next = { ...base, ...patch, time: Date.now() };
+    latest.current = next;
+    list((rows) => [next, ...rows.filter((row) => row.id !== next.id)]);
+    note("Saving…");
+    const pending = save(next);
+    pending.then(
+      () => {
+        if (latest.current === next) note("Saved locally");
+      },
+      () => {
+        note("Save failed");
+        warn("Local save failed. Keep this tab open and copy your text.");
+      }
+    );
+    return pending;
+  }
+  function open(row) {
+    update({}, row);
+    go(row.sent.length || row.url ? "done" : "write");
+  }
+  async function attach(file) {
+    if (!file || busy || view !== "write") return;
+    lock(true);
+    warn("");
+    try {
+      await update({ image: await readPhoto(file), photoAt: 0 });
+    } catch (e) {
+      warn(e.message);
+    } finally {
+      lock(false);
+    }
+  }
+  const posts =
+    d.posts ||
+    thread(
+      d.body
+        .replace(/^## /gm, "")
+        .replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, (_, a, b) => a || b)
+    );
+  const canWeb = !d.url && webReady && !!slug(d.title) && !!d.body.trim();
+  const canX =
+    xReady &&
+    posts.length > d.sent.length &&
+    posts.every((t) => t.trim() && weight(t) <= 280);
+  const partial = d.sent.length > 0 && d.sent.length < posts.length;
+  const reviewing = view === "website" || view === "x";
+  const frozen = !!(d.url || d.sent.length);
+  const photo = (patch) => update({ image: { ...d.image, ...patch } });
+  const changePosts = (next, at = d.photoAt) =>
+    update({ posts: next, photoAt: at });
+  async function publish(web, x) {
+    if (stop.current || (web && !canWeb) || (x && !canX)) return;
+    stop.current = true;
+    lock(true);
+    warn("");
+    let row = { ...d, posts };
+    try {
+      await update({}, row);
+      if (web) {
+        note("Publishing…");
+        const { title, subtitle, body, image } = row;
+        const { url } = await send("website", { title, subtitle, body, image });
+        row = { ...row, url };
+        await update({}, row);
+      }
+      if (x) {
+        for (let i = row.sent.length; i < posts.length; i++) {
+          note("Posting " + (i + 1) + " of " + posts.length);
+          const { id } = await send("tweet", {
+            text: posts[i],
+            previous: row.sent[i - 1],
+            image: row.photoAt === i ? row.image : null,
+          });
+          row = { ...row, sent: [...row.sent, id] };
+          await update({}, row);
+        }
+      }
+      go("done");
+    } catch (e) {
+      if (row.sent.length || row.url) go("done");
+      warn(e.message || "Check both destinations before retrying.");
+      note("");
+    } finally {
+      lock(false);
+      stop.current = false;
+    }
+  }
+  function format(mark) {
+    const { start, end } = selection;
+    update({
+      body:
+        d.body.slice(0, start) +
+        mark +
+        d.body.slice(start, end) +
+        mark +
+        d.body.slice(end),
+      posts: null,
+      photoAt: 0,
+    });
+    select(null);
+  }
+  return (
+    <>
+      <nav className={s.nav} aria-label="Writing">
+        <button
+          disabled={busy}
+          onClick={() =>
+            go(
+              frozen && view !== "done"
+                ? "done"
+                : view === "write" || view === "done"
+                ? "drafts"
+                : "write"
+            )
+          }
+        >
+          {view === "write" || view === "done"
+            ? "Drafts"
+            : reviewing && !frozen
+            ? "‹ Edit"
+            : "‹ Back"}
+        </button>
+        <small role="status">{status}</small>
+        {view === "write" ? (
+          <button
+            disabled={busy || !d.body.trim()}
+            className={s.primary}
+            onClick={() => go(d.title.trim() ? "website" : "x")}
+          >
+            Review
+          </button>
+        ) : (
+          <button disabled={busy} onClick={() => open(fresh())}>
+            New draft
+          </button>
+        )}
+      </nav>
+      {error && (
+        <p role="alert" className={s.error}>
+          {error}
+        </p>
+      )}
+      <div inert={busy ? "" : undefined}>
+        {view === "drafts" && (
+          <main className={s.sheet}>
+            <h1>Drafts</h1>
+            <p className={s.muted}>Only on this device</p>
+            {drafts.map((row) => (
+              <button className={s.row} key={row.id} onClick={() => open(row)}>
+                <span>{row.title || row.body.slice(0, 60) || "Untitled"}</span>
+                <small>
+                  {row.url && "Website "}
+                  {row.sent.length ? "X · " + row.sent.length : ""}
+                </small>
+              </button>
+            ))}
+            <form method="post" action="/api/write/logout">
+              <button>Sign out</button>
+            </form>
+          </main>
+        )}
+        {view === "write" && (
+          <main
+            className={s.sheet}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              attach(e.dataTransfer.files[0]);
+            }}
+            onPaste={(e) => {
+              if (e.clipboardData.files.length) {
+                e.preventDefault();
+                attach(e.clipboardData.files[0]);
+              }
+            }}
+          >
+            <Field
+              className={s.title}
+              aria-label="Title"
+              placeholder="Title"
+              value={d.title}
+              onChange={(title) => update({ title })}
+            />
+            <Field
+              className={s.subtitle}
+              aria-label="Subtitle"
+              placeholder="Subtitle"
+              value={d.subtitle}
+              onChange={(subtitle) => update({ subtitle })}
+            />
+            <input
+              hidden
+              type="file"
+              ref={picker}
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                attach(e.target.files[0]);
+                e.target.value = "";
+              }}
+            />
+            {d.image && (
+              <div className={s.photo}>
+                <img src={d.image.src} alt={d.image.alt} />
+                <input
+                  placeholder="Caption"
+                  aria-label="Caption"
+                  value={d.image.caption}
+                  onChange={(e) => photo({ caption: e.target.value })}
+                />
+                <input
+                  placeholder="Alt text"
+                  aria-label="Alt text"
+                  value={d.image.alt}
+                  onChange={(e) => photo({ alt: e.target.value })}
+                />
+                <select
+                  aria-label="Photo position"
+                  value={Math.min(d.image.position, paragraphs(d.body).length)}
+                  onChange={(e) => photo({ position: Number(e.target.value) })}
+                >
+                  <option value={0}>Before text</option>
+                  {paragraphs(d.body).map((p, i) => (
+                    <option key={i} value={i + 1}>
+                      After paragraph {i + 1}
+                    </option>
+                  ))}
+                </select>
+                <button onClick={() => update({ image: null })}>
+                  Remove photo
+                </button>
+              </div>
+            )}
+            <div className={s.tools}>
+              <button
+                onClick={() => picker.current.click()}
+                aria-label={d.image ? "Replace photo" : "Add photo"}
+              >
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="4" />
+                  <circle cx="9" cy="10" r="1.5" />
+                  <path d="m4 18 5-4 3 2 5-5 4 4" />
+                </svg>
+                {d.image ? "Replace" : "Photo"}
+              </button>
+              {selection && (
+                <>
+                  <button
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => format("**")}
+                  >
+                    <b>Bold</b>
+                  </button>
+                  <button
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => format("*")}
+                  >
+                    <i>Italic</i>
+                  </button>
+                </>
+              )}
+            </div>
+            <Field
+              className={s.body}
+              placeholder="Start writing…"
+              aria-label="Body"
+              value={d.body}
+              onSelect={(e) => {
+                const { selectionStart: start, selectionEnd: end } = e.target;
+                select(start === end ? null : { start, end });
+              }}
+              onChange={(body) => update({ body, posts: null, photoAt: 0 })}
+            />
+          </main>
+        )}
+        {reviewing && (
+          <>
+            <div className={s.tabs}>
+              {["website", "x"].map((v) => (
+                <button key={v} aria-pressed={view === v} onClick={() => go(v)}>
+                  {v === "x" ? "X" : "Website"}
+                </button>
+              ))}
+            </div>
+            {view === "website" ? (
+              !slug(d.title) ? (
+                <p className={s.center}>
+                  Add a title to publish on your website.
+                </p>
+              ) : (
+                <Article
+                  post={{
+                    ...d,
+                    url: "/w/" + slug(d.title),
+                    publishedAt: new Intl.DateTimeFormat("sv-SE", {
+                      timeZone: "America/New_York",
+                    }).format(new Date()),
+                  }}
+                />
+              )
+            ) : (
+              <main className={s.thread}>
+                {posts.map((t, i) => (
+                  <section className={s.post} key={i}>
+                    <span className={s.number}>{i + 1}</span>
+                    <Field
+                      aria-label={"Post " + (i + 1)}
+                      value={t}
+                      readOnly={i < d.sent.length}
+                      onChange={(value) =>
+                        changePosts(posts.map((p, j) => (j === i ? value : p)))
+                      }
+                    />
+                    {d.image && d.photoAt === i && (
+                      <img alt={d.image.alt} src={d.image.src} />
+                    )}
+                    <div className={s.tools}>
+                      {i < d.sent.length ? (
+                        "Posted"
+                      ) : (
+                        <>
+                          <small className={weight(t) > 280 ? s.error : ""}>
+                            {weight(t)} / 280
+                          </small>
+                          {d.image && d.photoAt >= d.sent.length && (
+                            <button
+                              onClick={() =>
+                                changePosts(posts, d.photoAt === i ? -1 : i)
+                              }
+                            >
+                              {d.photoAt === i
+                                ? "Detach photo"
+                                : "Attach photo"}
+                            </button>
+                          )}
+                          <button
+                            onClick={() =>
+                              changePosts(
+                                [
+                                  ...posts.slice(0, i + 1),
+                                  "",
+                                  ...posts.slice(i + 1),
+                                ],
+                                d.photoAt > i ? d.photoAt + 1 : d.photoAt
+                              )
+                            }
+                          >
+                            + Post
+                          </button>
+                          {posts.length > d.sent.length + 1 && (
+                            <button
+                              onClick={() =>
+                                changePosts(
+                                  posts.filter((_, j) => i !== j),
+                                  d.photoAt === i
+                                    ? -1
+                                    : d.photoAt > i
+                                    ? d.photoAt - 1
+                                    : d.photoAt
+                                )
+                              }
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </section>
+                ))}
+                {!frozen && (
+                  <small>
+                    Editing the article body resets the thread to match.
+                  </small>
+                )}
+              </main>
+            )}
+            <footer className={s.actions}>
+              {view === "website" ? (
+                <button
+                  className={s.primary}
+                  disabled={busy || !canWeb}
+                  onClick={() => publish(true, false)}
+                >
+                  {webReady ? "Publish to website" : "GitHub setup required"}
+                </button>
+              ) : (
+                <button
+                  className={s.primary}
+                  disabled={busy || !canX}
+                  onClick={() => publish(false, true)}
+                >
+                  {!xReady
+                    ? "X setup required"
+                    : partial
+                    ? "Resume thread"
+                    : posts.length > 1
+                    ? "Post thread to X"
+                    : "Post to X"}
+                </button>
+              )}
+              {canWeb && canX && view === "x" && (
+                <button disabled={busy} onClick={() => publish(true, true)}>
+                  Publish to both
+                </button>
+              )}
+              {canWeb && canX && view === "website" && (
+                <button onClick={() => go("x")}>Review X too</button>
+              )}
+            </footer>
+          </>
+        )}
+        {view === "done" && (
+          <main className={s.sheet}>
+            <h1>{partial ? "Thread paused" : d.title || "Posted to X"}</h1>
+            {d.url && (
+              <p>
+                Committed to GitHub. <a href={d.url}>View article</a> once
+                deployment finishes.
+              </p>
+            )}
+            {!!d.sent.length && (
+              <p>
+                <a href={"https://x.com/i/status/" + d.sent[0]}>
+                  {d.sent.length} of {posts.length} posted to X
+                </a>
+              </p>
+            )}
+            {posts.length > d.sent.length && (
+              <button onClick={() => go("x")}>
+                {partial ? "Review remaining posts" : "Review for X"}
+              </button>
+            )}
+            {!d.url && d.title && (
+              <button onClick={() => go("website")}>Review for website</button>
+            )}
+            <button
+              onClick={() =>
+                open({ ...d, id: crypto.randomUUID(), url: null, sent: [] })
+              }
+            >
+              Duplicate as draft
+            </button>
+          </main>
+        )}
+      </div>
+    </>
+  );
+}

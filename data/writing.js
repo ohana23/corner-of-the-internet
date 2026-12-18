@@ -1,4 +1,7 @@
+import posts from "./posts.json";
+
 export const writing = [
+  ...posts,
   {
     title: "Deltaphoto",
     subtitle:

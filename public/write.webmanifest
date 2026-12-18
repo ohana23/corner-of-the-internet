@@ -1,0 +1,12 @@
+{
+  "name": "Write",
+  "short_name": "Write",
+  "start_url": "/write",
+  "scope": "/write",
+  "display": "standalone",
+  "background_color": "#f2f1ed",
+  "icons": [
+    {"src":"/android-chrome-192x192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/android-chrome-512x512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
