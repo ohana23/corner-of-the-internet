@@ -58,3 +58,21 @@ assert.deepEqual(entries([migrated, newArticle], "published"), [
   migrated,
 ]);
 console.log("PASS — creation order, resume, and legacy timestamps");
+
+const { afterRemoval } = require("../lib/write/library");
+const publishedPhoto = { ...photo, url: "/w/photo", publicationId: "one" };
+const newRow = () => ({ id: "new", time: 42 });
+assert.deepEqual(afterRemoval(draft, false, newRow), []);
+assert.deepEqual(afterRemoval(publishedPhoto, false, newRow), []);
+const [restored] = afterRemoval(publishedPhoto, true, newRow);
+assert.equal(restored.image.src, photo.image.src);
+assert.equal(restored.url, null);
+assert.equal(restored.publicationId, null);
+assert.equal(restored.id, photo.id);
+const bothRecord = { ...publishedPhoto, sent: ["123"] };
+const split = afterRemoval(bothRecord, true, newRow);
+assert.equal(entries(split, "drafts")[0].id, "new");
+assert.equal(entries(split, "published")[0].id, photo.id);
+assert.deepEqual(afterRemoval(bothRecord, false, newRow), [split[1]]);
+assert.equal(destinations(split[1]), "X");
+console.log("PASS — local deletion, restored photo and independent X history");

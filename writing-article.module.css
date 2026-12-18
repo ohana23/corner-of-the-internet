@@ -128,3 +128,16 @@
     padding-top: 32px;
   }
 }
+
+.body .articleLink,
+.body[contenteditable] a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 52%, transparent);
+}
+
+.body .articleLink:hover {
+  text-decoration-color: currentColor;
+}

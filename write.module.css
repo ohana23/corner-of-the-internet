@@ -104,7 +104,7 @@
   max-width: 608px;
   margin: clamp(48px, 10vh, 130px) auto 0;
 }
-.app textarea,
+.thread textarea,
 .app input:not([hidden]) {
   appearance: none;
   display: block;
@@ -125,22 +125,36 @@
   color: inherit;
   opacity: 0.4;
 }
-.app .title {
-  font-size: clamp(30px, 5vw, 42px);
-  font-weight: 600;
-  line-height: 1.16;
-  letter-spacing: -0.045em;
+.draft textarea {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-feature-settings: inherit;
+  resize: none;
+  overflow: hidden;
+  caret-color: var(--accent-color);
 }
-.app .subtitle {
-  margin-top: 10px;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-  opacity: 0.78;
+.draft textarea:first-of-type {
+  text-wrap: balance;
 }
-.app .body {
-  min-height: 46vh;
-  font-size: 18px;
-  letter-spacing: -0.008em;
+.draft textarea:nth-of-type(2) {
+  text-wrap: pretty;
+}
+.draftMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.draftMeta p,
+.draftMeta .tools {
+  margin: 0;
 }
 .photo {
   margin-top: 24px;
@@ -249,9 +263,6 @@
   .sheet {
     margin-top: 44px;
   }
-  .app .body {
-    font-size: 17px;
-  }
   .actions button,
   .nav button {
     padding: 10px;
@@ -279,4 +290,109 @@
   flex-shrink: 0;
   max-width: 45%;
   text-align: right;
+}
+
+.entry, .manage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.entry {
+  margin-bottom: 8px;
+}
+.entry .row {
+  min-width: 0;
+  flex: 1;
+  margin-bottom: 0;
+}
+.entry .row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manage {
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.app button.danger {
+  color: #b32221;
+  background: transparent;
+  min-height: 44px;
+}
+.app button.danger:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .app button.danger {
+    color: #ff988c;
+  }
+}
+
+.editor {
+  position: relative;
+  min-height: 46vh;
+  max-width: 65ch;
+  outline: none;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  caret-color: var(--accent-color);
+}
+.editor > div:not(:first-child) {
+  margin-top: 24px;
+}
+.editor > div {
+  margin-bottom: 24px;
+}
+.editor[data-empty="true"]::before {
+  content: "Start writing…";
+  position: absolute;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.bubble {
+  position: fixed;
+  visibility: hidden;
+  display: flex;
+  z-index: 10;
+  padding: 4px;
+  background: #252527;
+  color: white;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px #0002, 0 1px 4px #0002;
+}
+.bubble form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 370px;
+  max-width: 100%;
+  min-width: 0;
+}
+.bubble button {
+  min-height: 40px;
+  padding: 0 12px;
+  background: transparent;
+}
+.bubble button:hover:enabled,
+.bubble button[aria-pressed="true"] {
+  background: #ffffff26;
+}
+.bubble button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+.app .bubble input:not([hidden]) {
+  flex: 1;
+  min-width: 80px;
+  padding: 6px 10px;
+  font-size: 16px;
+  color: white;
+  caret-color: white;
+}
+.bubble span {
+  width: 100%;
+  padding: 0 10px 6px;
+  font-size: 13px;
 }

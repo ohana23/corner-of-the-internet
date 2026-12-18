@@ -12,7 +12,7 @@ Object.assign(process.env, {
   X_TOKEN_SECRET: "token_secret",
 });
 const { thread, weight, slug } = require("../lib/write/text");
-const { website, tweet } = require("../lib/write/publish");
+const { website, tweet, removeWebsite } = require("../lib/write/publish");
 const { login, authorized } = require("../lib/write/auth");
 
 async function main() {
@@ -91,11 +91,51 @@ async function main() {
     {},
   ]);
   const draft = { title: "A thought", subtitle: "", body: "Some text", image };
-  assert.deepEqual(await website(draft), { url: "/w/a-thought" });
+  const published = await website(draft);
+  assert.equal(published.url, "/w/a-thought");
   assert.equal(requests[2].data.content, image.src.split(",")[1]);
   assert.equal(requests[3].data.tree.length, 3);
   assert.equal(requests[3].data.base_tree, "root");
   assert.deepEqual(requests[5].data, { sha: "revision", force: false });
+  const article = JSON.parse(requests[3].data.tree[2].content);
+  const [metadata] = JSON.parse(requests[3].data.tree[1].content);
+  const other = { url: "/w/another" };
+  const local = { ...draft, ...published };
+  const bytes = Buffer.from(image.src.split(",")[1], "base64");
+  const asset = {
+    sha: crypto.createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex"),
+  };
+  for (const restore of [false, true]) {
+    requests.length = 0;
+    global.fetch = mock([
+      head, index([metadata, other]), index(article), asset,
+      { sha: "tree" }, { sha: "removed" }, {},
+    ]);
+    assert.deepEqual(await removeWebsite(local, restore), { removed: published.url });
+    const changes = requests[4].data.tree;
+    assert.deepEqual(JSON.parse(changes[0].content), [other]);
+    assert.deepEqual(changes.slice(1).map(({path, sha}) => [path, sha]), [
+      ["data/posts/a-thought.json", null], ["public/writing/a-thought.png", null],
+    ]);
+    assert.equal(requests[6].opts.method, "PATCH");
+    assert.deepEqual(requests[6].data, { sha: "removed", force: false });
+  }
+  global.fetch = mock([]);
+  await assert.rejects(removeWebsite({ ...local, url: "/w/../anything" }), /address/);
+  global.fetch = mock([head, index([])]);
+  await assert.rejects(removeWebsite(local), /missing/);
+  global.fetch = mock([head, index([metadata]), index({ ...article, publicationId: "new" })]);
+  await assert.rejects(removeWebsite(local), /differs/);
+  global.fetch = mock([head, index([metadata]), index(article), { sha: "different" }]);
+  await assert.rejects(removeWebsite(local), /changed/);
+  requests.length = 0;
+  global.fetch = mock([
+    head, index([metadata, { ...other, image: metadata.image }]), index(article), asset,
+    { sha: "tree" }, { sha: "removed" }, {},
+  ]);
+  await removeWebsite(local);
+  assert.equal(requests[4].data.tree.length, 2);
+  console.log("PASS — unpublish, delete, stale copies, shared and changed photos");
   global.fetch = mock([head, index([{ url: "/w/a-thought" }])]);
   await assert.rejects(website(draft), /already exists/);
   global.fetch = mock([]);

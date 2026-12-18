@@ -2,15 +2,20 @@ import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
 import { configured, authorized, localTest } from "../lib/write/auth";
 import { webReady, xReady } from "../lib/write/publish";
-import { openDrafts, readPhoto, save } from "../lib/write/drafts";
+import { openDrafts, readPhoto, save, replaceLocal } from "../lib/write/drafts";
 import { paragraphs, thread, weight, slug } from "../lib/write/text";
 import {
+  afterRemoval,
   creationTime,
   isPublished,
   entries,
   resume,
   destinations,
 } from "../lib/write/library";
+import BodyEditor from "../components/write/BodyEditor";
+import { forThread } from "../lib/write/inline";
+import header from "../components/ArticleHeader.module.css";
+import article from "../writing-article.module.css";
 import Article from "../components/write/Article";
 import s from "../write.module.css";
 
@@ -94,7 +99,7 @@ function Field({ value, onChange, ...rest }) {
     const fit = () => {
       const el = ref.current;
       el.style.height = "auto";
-      el.style.height = el.scrollHeight + 2 + "px";
+      el.style.height = el.scrollHeight + "px";
     };
     fit();
     window.addEventListener("resize", fit);
@@ -118,7 +123,6 @@ function Editor({ webReady, xReady, testing, configured }) {
   const [status, note] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
   const [busy, lock] = useState(false);
-  const [selection, select] = useState(null);
   const picker = useRef();
   const latest = useRef();
   const d = drafts[0];
@@ -133,8 +137,8 @@ function Editor({ webReady, xReady, testing, configured }) {
   if (!d) return <p role="status">{error || "Opening drafts…"}</p>;
 
   function go(next) {
+    note("");
     show(next);
-    select(null);
     warn("");
     window.scrollTo(0, 0);
   }
@@ -181,11 +185,7 @@ function Editor({ webReady, xReady, testing, configured }) {
   }
   const posts =
     d.posts ||
-    thread(
-      d.body
-        .replace(/^## /gm, "")
-        .replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, (_, a, b) => a || b)
-    );
+    thread(forThread(d.body));
   const canWeb = !d.url && webReady && !!slug(d.title) && !!d.body.trim();
   const canX =
     xReady &&
@@ -218,13 +218,13 @@ function Editor({ webReady, xReady, testing, configured }) {
       if (web) {
         note("Publishing…");
         const { title, subtitle, body, image } = row;
-        const { url } = await send(testing ? "test-website" : "website", {
+        const { url, publicationId } = await send(testing ? "test-website" : "website", {
           title,
           subtitle,
           body,
           image,
         });
-        row = { ...row, url };
+        row = { ...row, url, publicationId };
         await update({}, row);
       }
       if (x) {
@@ -249,20 +249,58 @@ function Editor({ webReady, xReady, testing, configured }) {
       stop.current = false;
     }
   }
-  function format(mark) {
-    const { start, end } = selection;
-    update({
-      body:
-        d.body.slice(0, start) +
-        mark +
-        d.body.slice(start, end) +
-        mark +
-        d.body.slice(end),
-      posts: null,
-      photoAt: 0,
-    });
-    select(null);
+  async function remove(row, restore = false) {
+    if (busy || stop.current || (!row.url && isPublished(row))) return;
+    const name = row.title.trim() || row.body.trim().slice(0, 60) || "Untitled";
+    const action = restore ? "Unpublish" : row.url ? "Delete permanently" : "Delete draft";
+    const detail = !row.url
+      ? "This deletes the draft and its photo from this device. You can’t undo this."
+      : restore
+      ? "Remove the article from your website and keep the text and photo in Drafts on this device."
+      : "Remove the article and its unshared photo from your website and delete this device’s website copy. Git history and copies on other devices remain.";
+    const extra = row.sent.length ? " Your X posts and their local record will stay." : "";
+    if (!window.confirm(action + " — “" + name + "”?\n\n" + detail + extra)) return;
+    stop.current = true;
+    lock(true);
+    warn("");
+    note(restore ? "Unpublishing…" : "Deleting…");
+    let committed = false;
+    try {
+      const replacements = afterRemoval(row, restore, fresh);
+      if (row.url && !testing) {
+        // Confirm durable storage before taking the public copy down.
+        if (restore) await save(row);
+        const { title, subtitle, body, image, url, publicationId } = row;
+        const result = await send(restore ? "unpublish" : "delete-website", {
+          title, subtitle, body, image, url, publicationId,
+        });
+        if (result.removed !== url) throw Error("Check the website before retrying.");
+        committed = true;
+      }
+      try {
+        await replaceLocal(row.id, replacements);
+      } catch {
+        if (!committed) throw Error("Couldn’t update drafts on this device. Try again.");
+        // The published row is still stored. Keep it available for recovery.
+        throw Error("Website removal committed, but local storage failed. Open the saved record and use Duplicate as draft to recover it.");
+      }
+      list((rows) => resume([...replacements, ...rows.filter((item) => item.id !== row.id)], fresh));
+      if (latest.current?.id === row.id) {
+        latest.current = null;
+        setSaveFailed(false);
+      }
+      go(restore || !row.url ? "drafts" : "published");
+      if (committed) note("Deploying…");
+    } catch (e) {
+      note("");
+      warn(e.message || "Couldn’t update the article.");
+      window.scrollTo(0, 0);
+    } finally {
+      lock(false);
+      stop.current = false;
+    }
   }
+
   return (
     <>
       <nav className={s.nav} aria-label="Writing">
@@ -341,7 +379,8 @@ function Editor({ webReady, xReady, testing, configured }) {
                 : "Published from this device"}
             </p>
             {visible.map((row) => (
-              <button className={s.row} key={row.id} onClick={() => open(row)}>
+              <div className={s.entry} key={row.id}>
+                <button className={s.row} onClick={() => open(row)}>
                 <span>
                   {row.title.trim() ||
                     row.body.trim().slice(0, 60) ||
@@ -349,6 +388,13 @@ function Editor({ webReady, xReady, testing, configured }) {
                 </span>
                 {isPublished(row) && <small>{destinations(row)}</small>}
               </button>
+              {view === "drafts" && (
+                <button className={s.danger} disabled={busy} onClick={() => remove(row)}
+                  aria-label={"Delete draft “" + (row.title.trim() || row.body.slice(0, 40) || "Untitled") + "”"}>
+                  Delete draft
+                </button>
+              )}
+              </div>
             ))}
             {configured && (
               <form method="post" action="/api/write/logout">
@@ -359,7 +405,7 @@ function Editor({ webReady, xReady, testing, configured }) {
         )}
         {view === "write" && (
           <main
-            className={s.sheet}
+            className={article.page + " " + article.layout + " " + s.draft}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -372,15 +418,43 @@ function Editor({ webReady, xReady, testing, configured }) {
               }
             }}
           >
+            <div className={s.draftMeta}>
+              <p className={header.eyebrow}>
+                {new Intl.DateTimeFormat("en-US", {
+                  month: "long", day: "numeric", year: "numeric",
+                  timeZone: "America/New_York",
+                }).format(new Date())}
+              </p>
+              <div className={s.tools}>
+                <button
+                  onClick={() => picker.current.click()}
+                  aria-label={d.image ? "Replace photo" : "Add a photo"}
+                >
+                  <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="4" />
+                    <circle cx="9" cy="10" r="1.5" />
+                    <path d="m4 18 5-4 3 2 5-5 4 4" />
+                  </svg>
+                  {d.image ? "Replace photo" : "Add a photo"}
+                </button>
+              </div>
+            </div>
             <Field
-              className={s.title}
+              className={header.title}
               aria-label="Title"
               placeholder="Title"
               value={d.title}
               onChange={(title) => update({ title })}
             />
             <Field
-              className={s.subtitle}
+              className={header.summary}
               aria-label="Subtitle"
               placeholder="Subtitle"
               value={d.subtitle}
@@ -428,51 +502,9 @@ function Editor({ webReady, xReady, testing, configured }) {
                 </button>
               </div>
             )}
-            <div className={s.tools}>
-              <button
-                onClick={() => picker.current.click()}
-                aria-label={d.image ? "Replace photo" : "Add a photo"}
-              >
-                <svg
-                  width="19"
-                  height="19"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <rect x="3" y="4" width="18" height="16" rx="4" />
-                  <circle cx="9" cy="10" r="1.5" />
-                  <path d="m4 18 5-4 3 2 5-5 4 4" />
-                </svg>
-                {d.image ? "Replace photo" : "Add a photo"}
-              </button>
-              {selection && (
-                <>
-                  <button
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => format("**")}
-                  >
-                    <b>Bold</b>
-                  </button>
-                  <button
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => format("*")}
-                  >
-                    <i>Italic</i>
-                  </button>
-                </>
-              )}
-            </div>
-            <Field
-              className={s.body}
-              placeholder="Start writing…"
-              aria-label="Body"
+            <BodyEditor
+              key={d.id}
               value={d.body}
-              onSelect={(e) => {
-                const { selectionStart: start, selectionEnd: end } = e.target;
-                select(start === end ? null : { start, end });
-              }}
               onChange={(body) => update({ body, posts: null, photoAt: 0 })}
             />
           </main>
@@ -660,6 +692,17 @@ function Editor({ webReady, xReady, testing, configured }) {
             >
               Duplicate as draft
             </button>
+            {d.url && (
+              <div className={s.manage}>
+                <button disabled={busy || !webReady} onClick={() => remove(d, true)}>
+                  Unpublish
+                </button>
+                <button className={s.danger} disabled={busy || !webReady} onClick={() => remove(d)}>
+                  Delete permanently
+                </button>
+                {!webReady && <p>Connect GitHub publishing to manage website posts.</p>}
+              </div>
+            )}
           </main>
         )}
       </div>
