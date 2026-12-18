@@ -12,6 +12,10 @@ import {
   resume,
   destinations,
 } from "../lib/write/library";
+import BodyEditor from "../components/write/BodyEditor";
+import { forThread } from "../lib/write/inline";
+import header from "../components/ArticleHeader.module.css";
+import article from "../writing-article.module.css";
 import Article from "../components/write/Article";
 import s from "../write.module.css";
 
@@ -95,7 +99,7 @@ function Field({ value, onChange, ...rest }) {
     const fit = () => {
       const el = ref.current;
       el.style.height = "auto";
-      el.style.height = el.scrollHeight + 2 + "px";
+      el.style.height = el.scrollHeight + "px";
     };
     fit();
     window.addEventListener("resize", fit);
@@ -119,7 +123,6 @@ function Editor({ webReady, xReady, testing, configured }) {
   const [status, note] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
   const [busy, lock] = useState(false);
-  const [selection, select] = useState(null);
   const picker = useRef();
   const latest = useRef();
   const d = drafts[0];
@@ -136,7 +139,6 @@ function Editor({ webReady, xReady, testing, configured }) {
   function go(next) {
     note("");
     show(next);
-    select(null);
     warn("");
     window.scrollTo(0, 0);
   }
@@ -183,11 +185,7 @@ function Editor({ webReady, xReady, testing, configured }) {
   }
   const posts =
     d.posts ||
-    thread(
-      d.body
-        .replace(/^## /gm, "")
-        .replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, (_, a, b) => a || b)
-    );
+    thread(forThread(d.body));
   const canWeb = !d.url && webReady && !!slug(d.title) && !!d.body.trim();
   const canX =
     xReady &&
@@ -303,20 +301,6 @@ function Editor({ webReady, xReady, testing, configured }) {
     }
   }
 
-  function format(mark) {
-    const { start, end } = selection;
-    update({
-      body:
-        d.body.slice(0, start) +
-        mark +
-        d.body.slice(start, end) +
-        mark +
-        d.body.slice(end),
-      posts: null,
-      photoAt: 0,
-    });
-    select(null);
-  }
   return (
     <>
       <nav className={s.nav} aria-label="Writing">
@@ -421,7 +405,7 @@ function Editor({ webReady, xReady, testing, configured }) {
         )}
         {view === "write" && (
           <main
-            className={s.sheet}
+            className={article.page + " " + article.layout + " " + s.draft}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -434,15 +418,43 @@ function Editor({ webReady, xReady, testing, configured }) {
               }
             }}
           >
+            <div className={s.draftMeta}>
+              <p className={header.eyebrow}>
+                {new Intl.DateTimeFormat("en-US", {
+                  month: "long", day: "numeric", year: "numeric",
+                  timeZone: "America/New_York",
+                }).format(new Date())}
+              </p>
+              <div className={s.tools}>
+                <button
+                  onClick={() => picker.current.click()}
+                  aria-label={d.image ? "Replace photo" : "Add a photo"}
+                >
+                  <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="4" />
+                    <circle cx="9" cy="10" r="1.5" />
+                    <path d="m4 18 5-4 3 2 5-5 4 4" />
+                  </svg>
+                  {d.image ? "Replace photo" : "Add a photo"}
+                </button>
+              </div>
+            </div>
             <Field
-              className={s.title}
+              className={header.title}
               aria-label="Title"
               placeholder="Title"
               value={d.title}
               onChange={(title) => update({ title })}
             />
             <Field
-              className={s.subtitle}
+              className={header.summary}
               aria-label="Subtitle"
               placeholder="Subtitle"
               value={d.subtitle}
@@ -490,51 +502,9 @@ function Editor({ webReady, xReady, testing, configured }) {
                 </button>
               </div>
             )}
-            <div className={s.tools}>
-              <button
-                onClick={() => picker.current.click()}
-                aria-label={d.image ? "Replace photo" : "Add a photo"}
-              >
-                <svg
-                  width="19"
-                  height="19"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <rect x="3" y="4" width="18" height="16" rx="4" />
-                  <circle cx="9" cy="10" r="1.5" />
-                  <path d="m4 18 5-4 3 2 5-5 4 4" />
-                </svg>
-                {d.image ? "Replace photo" : "Add a photo"}
-              </button>
-              {selection && (
-                <>
-                  <button
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => format("**")}
-                  >
-                    <b>Bold</b>
-                  </button>
-                  <button
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => format("*")}
-                  >
-                    <i>Italic</i>
-                  </button>
-                </>
-              )}
-            </div>
-            <Field
-              className={s.body}
-              placeholder="Start writing…"
-              aria-label="Body"
+            <BodyEditor
+              key={d.id}
               value={d.body}
-              onSelect={(e) => {
-                const { selectionStart: start, selectionEnd: end } = e.target;
-                select(start === end ? null : { start, end });
-              }}
               onChange={(body) => update({ body, posts: null, photoAt: 0 })}
             />
           </main>

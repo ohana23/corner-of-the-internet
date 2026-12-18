@@ -6,19 +6,7 @@ import ReadNext from "../ReadNext";
 import { paragraphs } from "../../lib/write/text";
 import styles from "../../writing-article.module.css";
 
-function inline(text) {
-  return text
-    .split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
-    .map((s, i) =>
-      i % 2 === 0 ? (
-        s
-      ) : s.startsWith("**") ? (
-        <strong key={i}>{s.slice(2, -2)}</strong>
-      ) : (
-        <em key={i}>{s.slice(1, -1)}</em>
-      )
-    );
-}
+import Inline from "./Inline";
 
 export default function Article({ post }) {
   const { title, subtitle, body, publishedAt, url, image } = post;
@@ -60,9 +48,9 @@ export default function Article({ post }) {
                   )}
                   {p &&
                     (p.startsWith("## ") ? (
-                      <h2>{inline(p.slice(3))}</h2>
+                      <h2><Inline text={p.slice(3)} /></h2>
                     ) : (
-                      <p style={{ whiteSpace: "pre-wrap" }}>{inline(p)}</p>
+                      <p style={{ whiteSpace: "pre-wrap" }}><Inline text={p} /></p>
                     ))}
                 </Fragment>
               ))}
