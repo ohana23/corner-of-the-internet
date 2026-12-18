@@ -32,7 +32,7 @@ function MyApp({ Component, pageProps }) {
           sizes="16x16"
           href="/favicon-16x16.png?v=1eacff-transparent"
         ></link>
-        <link rel="manifest" href="/site.webmanifest"></link>
+        <link key="manifest" rel="manifest" href="/site.webmanifest"></link>
         <link
           rel="mask-icon"
           href="/safari-pinned-tab.svg"
@@ -51,3 +51,4 @@ function MyApp({ Component, pageProps }) {
 }
 
 export default MyApp;
+

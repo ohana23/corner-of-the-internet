@@ -974,7 +974,7 @@ function HomePage() {
                               </span>
                             )}
                           </span>
-                          <span
+                          {article.image && (<span
                             className={styles.writingPreview}
                             aria-hidden="true"
                           >
@@ -987,7 +987,7 @@ function HomePage() {
                               layout="responsive"
                               sizes="144px"
                             />
-                          </span>
+                          </span>)}
                         </a>
                       </li>
                     ))}
