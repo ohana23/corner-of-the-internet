@@ -2,6 +2,19 @@
 
 Open `/write` on the canonical site host. Website posts and X posts are separate actions. A title is optional for X. Review shows the article template or an editable thread. Use the X preview for **Publish to both**, which commits the website first and then posts to X. An accepted commit still needs a successful production deployment.
 
+## Test on your Mac
+
+With no sign-in settings, `npm run dev` opens a local test editor at [localhost:3000/write](http://localhost:3000/write). To use the production build, stop the dev server and run
+
+```sh
+npm run build
+WRITE_TEST=1 npm start -- -H 127.0.0.1
+```
+
+Open [127.0.0.1:3000/write](http://127.0.0.1:3000/write). Confirm the **Local test** label before trying Publish. Write several paragraphs, attach a photo, reload to check autosave, then review Website and X and try Publish to both. Test drafts are isolated from normal drafts and are specific to the browser and hostname. Local test requests validate the inputs and return simulated results without contacting GitHub or X for publishing. They cannot verify deployment, API permissions, billing or live media handling.
+
+To include real sign-in, register a separate GitHub OAuth app with callback `http://127.0.0.1:3000/api/write/callback`. Put the four sign-in settings below in `.env.local`, using `WRITE_ORIGIN=http://127.0.0.1:3000`. Leave all publishing keys unset. Restart the production build with the same WRITE_TEST command. GitHub sign-in is required when configured. Keep WRITE_TEST off hosted deployments. A regular production build without credentials displays the private setup screen.
+
 ## One-time setup
 
 Use Node 22. Store these values in the host's server environment or in ignored `.env.local` for development. Keep publishing credentials off untrusted previews. Never prefix them with NEXT_PUBLIC_. Redeploy after setting variables.
@@ -15,7 +28,7 @@ Use Node 22. Store these values in the host's server environment or in ignored `
 | X_KEY, X_SECRET | Consumer key and secret of a [developer app](https://console.x.com/) with read and write access. |
 | X_TOKEN, X_TOKEN_SECRET | OAuth 1.0a user token and secret for the intended posting account. Generate after granting write access. Enable API billing before posting. |
 
-The editor checks GitHub user ID 14277557 and signs a 30-day HTTP-only cookie. Use a separate OAuth app and `http://localhost:3000` for local testing. Leave publishing keys unset to test sign-in and review without posting. All environments with real credentials target the real master branch and X account. The master branch must permit direct writes and deploy automatically. Merge the editor before attempting a website post.
+The editor checks GitHub user ID 14277557 and signs a 30-day HTTP-only cookie. Use a separate OAuth app and `http://localhost:3000` for local testing. Leave publishing keys unset to test sign-in and review without posting. Outside local test mode, all environments with real credentials target the real master branch and X account. The master branch must permit direct writes and deploy automatically. Merge the editor before attempting a website post.
 
 ## Writing
 
@@ -28,4 +41,4 @@ The editor checks GitHub user ID 14277557 and signs a 30-day HTTP-only cookie. U
 
 ## Checks
 
-Run `node tests/write.cjs` for mocked publishing, session, and thread tests, then `npm run build`. The tests use fake credentials and intercept outbound calls.
+Run `node tests/write.cjs` for mocked publishing, session, and thread tests, then `npm run build` and `node tests/write-local.cjs`. The tests use fake credentials and intercept outbound calls.

@@ -1,6 +1,6 @@
 import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
-import { configured, authorized } from "../lib/write/auth";
+import { configured, authorized, localTest } from "../lib/write/auth";
 import { webReady, xReady } from "../lib/write/publish";
 import { openDrafts, readPhoto, save } from "../lib/write/drafts";
 import { paragraphs, thread, weight, slug } from "../lib/write/text";
@@ -11,13 +11,15 @@ export function getServerSideProps({ req, res }) {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
-  const access = authorized(req);
+  const testing = localTest(req);
+  const access = (testing && !configured) || authorized(req);
   return {
     props: {
       configured,
       access,
-      webReady: access && webReady,
-      xReady: access && xReady,
+      testing,
+      webReady: access && (testing || webReady),
+      xReady: access && (testing || xReady),
     },
   };
 }
@@ -100,7 +102,7 @@ function Field({ value, onChange, ...rest }) {
   );
 }
 
-function Editor({ webReady, xReady }) {
+function Editor({ webReady, xReady, testing, configured }) {
   const [drafts, list] = useState([]);
   const [view, show] = useState("write");
   const [error, warn] = useState("");
@@ -112,7 +114,7 @@ function Editor({ webReady, xReady }) {
   const d = drafts[0];
   const stop = useRef(false);
   useEffect(() => {
-    openDrafts()
+    openDrafts(testing)
       .then((rows) => list(rows.length ? rows : [fresh()]))
       .catch(() =>
         warn("Local storage unavailable. Enable site storage to write.")
@@ -188,14 +190,19 @@ function Editor({ webReady, xReady }) {
       if (web) {
         note("Publishing…");
         const { title, subtitle, body, image } = row;
-        const { url } = await send("website", { title, subtitle, body, image });
+        const { url } = await send(testing ? "test-website" : "website", {
+          title,
+          subtitle,
+          body,
+          image,
+        });
         row = { ...row, url };
         await update({}, row);
       }
       if (x) {
         for (let i = row.sent.length; i < posts.length; i++) {
           note("Posting " + (i + 1) + " of " + posts.length);
-          const { id } = await send("tweet", {
+          const { id } = await send(testing ? "test-tweet" : "tweet", {
             text: posts[i],
             previous: row.sent[i - 1],
             image: row.photoAt === i ? row.image : null,
@@ -249,7 +256,7 @@ function Editor({ webReady, xReady }) {
             ? "‹ Edit"
             : "‹ Back"}
         </button>
-        <small role="status">{status}</small>
+        <small role="status">{testing ? status || "Local test" : status}</small>
         {view === "write" ? (
           <button
             disabled={busy || !d.body.trim()}
@@ -264,6 +271,11 @@ function Editor({ webReady, xReady }) {
           </button>
         )}
       </nav>
+      {testing && (
+        <div style={{ textAlign: "center", fontSize: 13 }}>
+          Local test · Nothing will be published
+        </div>
+      )}
       {error && (
         <p role="alert" className={s.error}>
           {error}
@@ -283,9 +295,11 @@ function Editor({ webReady, xReady }) {
                 </small>
               </button>
             ))}
-            <form method="post" action="/api/write/logout">
-              <button>Sign out</button>
-            </form>
+            {configured && (
+              <form method="post" action="/api/write/logout">
+                <button>Sign out</button>
+              </form>
+            )}
           </main>
         )}
         {view === "write" && (
@@ -548,13 +562,19 @@ function Editor({ webReady, xReady }) {
         {view === "done" && (
           <main className={s.sheet}>
             <h1>{partial ? "Thread paused" : d.title || "Posted to X"}</h1>
-            {d.url && (
+            {testing && d.url && <p>Website test passed · {d.url}</p>}
+            {!testing && d.url && (
               <p>
                 Committed to GitHub. <a href={d.url}>View article</a> once
                 deployment finishes.
               </p>
             )}
-            {!!d.sent.length && (
+            {testing && !!d.sent.length && (
+              <p>
+                X test · {d.sent.length} of {posts.length} simulated
+              </p>
+            )}
+            {!testing && !!d.sent.length && (
               <p>
                 <a href={"https://x.com/i/status/" + d.sent[0]}>
                   {d.sent.length} of {posts.length} posted to X

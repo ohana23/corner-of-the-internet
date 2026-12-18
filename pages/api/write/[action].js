@@ -1,5 +1,6 @@
 import {
   authorized,
+  localTest,
   configured,
   login,
   origin,
@@ -13,9 +14,25 @@ export default async function handle(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   const { action } = req.query;
-  if (!configured)
+  const testing = localTest(req);
+  if (!configured && !testing)
     return res.status(503).json({ error: "Set up the private editor first." });
   try {
+    if (testing && req.method === "POST" && action !== "logout") {
+      if (
+        req.headers.origin !== "http://" + req.headers.host ||
+        (configured && !authorized(req))
+      )
+        return res.status(403).json({ error: "Local test access denied." });
+      if (action !== "test-website" && action !== "test-tweet")
+        return res
+          .status(403)
+          .json({ error: "Live publishing is disabled in test mode." });
+      const simulate = action === "test-website" ? website : tweet;
+      return res.json(await simulate(req.body, true));
+    }
+    if (!configured || (process.env.WRITE_TEST === "1" && !testing))
+      return res.status(403).json({ error: "Local test access denied." });
     if (req.method === "GET" && ["login", "callback"].includes(action))
       return await login(req, res);
     if (
