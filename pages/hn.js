@@ -1,4 +1,5 @@
 import Head from "next/head";
+import { useRouter } from "next/router";
 import { memo, useEffect, useRef, useState } from "react";
 import Chevron from "../components/Chevron";
 import ProfileHomeButton from "../components/ProfileHomeButton";
@@ -278,16 +279,25 @@ function updateTopFade({ currentTarget: pane }) {
 }
 
 export default function HackerNews({ stories }) {
-  const [current, setCurrent] = useState(0);
+  const router = useRouter();
+  const [selected, setSelected] = useState(0);
   const [visited, setVisited] = useState([0]);
-  const [menu, setMenu] = useState(false);
+  const routeIndex = stories?.findIndex((story) => String(story.id) === router.query.post) ?? -1;
+  const current = routeIndex >= 0 ? routeIndex : selected;
+  // On mobile, /hn is the posts list and /hn?post=… is the reader.
+  // Desktop still displays both panes.
+  const menu = routeIndex < 0;
   const picker = useRef(null);
   const list = useRef(null);
   const flip = useRef(null);
+  const previousMenu = useRef(menu);
+  const openedFromList = useRef(false);
 
-  function toggleMenu(next) {
+  useEffect(() => {
+    const previous = previousMenu.current;
+    previousMenu.current = menu;
     const icon = picker.current?.querySelector("svg");
-    if (icon && menu !== next && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (icon && previous !== menu && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // Reverse in place if a second tap interrupts the flip.
       if (flip.current?.playState === "running") {
         flip.current.reverse();
@@ -299,12 +309,11 @@ export default function HackerNews({ stories }) {
         ], {
           duration: 220,
           easing: "cubic-bezier(.32, .05, .18, 1)",
-          direction: next ? "normal" : "reverse",
+          direction: menu ? "normal" : "reverse",
         });
       }
     }
-    setMenu(next);
-  }
+  }, [menu]);
 
   useEffect(() => {
     document.body.classList.add("loaded", "stack-page");
@@ -312,19 +321,54 @@ export default function HackerNews({ stories }) {
   }, []);
 
   useEffect(() => {
+    if (routeIndex >= 0) setSelected(routeIndex);
+  }, [routeIndex]);
+
+  useEffect(() => {
+    setVisited((previous) => previous.includes(current) ? previous : [...previous, current]);
     list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
   }, [current, menu]);
 
   function select(index) {
-    setCurrent(index);
-    if (!visited.includes(index)) setVisited([...visited, index]);
+    if (!stories?.[index]) return;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    if (!mobile && menu) {
+      setSelected(index);
+      return;
+    }
+
     if (menu) picker.current?.focus();
-    toggleMenu(false);
+    if (index === routeIndex) return;
+    const url = {
+      pathname: router.pathname,
+      query: { ...router.query, post: String(stories[index].id) },
+    };
+    const options = { shallow: true, scroll: false };
+    if (menu) {
+      // Enter the reader once; next/previous posts replace this entry so
+      // one browser Back always brings the user to the list.
+      openedFromList.current = true;
+      router.push(url, undefined, options);
+    } else {
+      router.replace(url, undefined, options);
+    }
+  }
+
+  function toggleMenu() {
+    if (menu) {
+      select(current);
+    } else if (openedFromList.current) {
+      router.back();
+    } else {
+      // A directly opened post URL may not have a list entry behind it.
+      const { post, ...query } = router.query;
+      router.replace({ pathname: router.pathname, query }, undefined, { shallow: true, scroll: false });
+    }
   }
 
   return (
     <main className={styles.page} onKeyDown={(event) => {
-      if (event.key === "Escape" && menu) select(current);
+      if (event.key === "Escape" && menu && window.matchMedia("(max-width: 760px)").matches) select(current);
     }}>
       <Head><title>Hacker News · Danny Ohana</title></Head>
       <header className={styles.header}>
@@ -338,7 +382,7 @@ export default function HackerNews({ stories }) {
         <>
           <div className={styles.controls}>
             <button ref={picker} className={styles.picker} aria-expanded={menu}
-              aria-controls="stories" onClick={() => toggleMenu(!menu)}>
+              aria-controls="stories" onClick={toggleMenu}>
               Posts
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 6 8 10.5 12.5 6" stroke="currentColor" strokeWidth="1.6"
@@ -369,7 +413,7 @@ export default function HackerNews({ stories }) {
               </button>
             ))}
           </nav>
-          {visited.map((i) => (
+          {(visited.includes(current) ? visited : [...visited, current]).map((i) => (
             <div key={stories[i].id} className={styles.reader} data-menu={menu} hidden={current !== i}
               onScroll={updateTopFade} role="region" aria-label={stories[i].title} tabIndex={0}>
               <Thread story={stories[i]} />
