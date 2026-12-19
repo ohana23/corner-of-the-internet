@@ -24,3 +24,190 @@ header.header {
   isolation: isolate;
   min-height: 100%;
 }
+
+.headerText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.viewToggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary-color) 4%, var(--background-color));
+}
+
+.viewButton {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.viewButton[aria-pressed="true"] {
+  color: var(--primary-color);
+  background: var(--card-background);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-color) 16%, transparent);
+}
+
+.viewButton:focus-visible,
+.galleryLink:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .viewButton:hover {
+    color: var(--primary-color);
+  }
+}
+
+.gallery {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 32px 24px;
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 36px 32px 64px;
+  list-style: none;
+}
+
+.galleryItem {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
+.galleryLink {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  color: var(--primary-color);
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 8 / 5;
+  width: 100%;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--primary-color) 5%, var(--background-color));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary-color) 7%, transparent);
+  transition: box-shadow 180ms ease;
+}
+
+.preview::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 13%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
+}
+
+.previewImage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 220ms ease;
+}
+
+.previewLoaded {
+  opacity: 1;
+}
+
+.previewFallback {
+  max-width: 90%;
+  color: var(--muted);
+  font-size: var(--fs-14);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.galleryTitle {
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h4);
+  text-wrap: balance;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-color: transparent;
+  transition: color 180ms ease, text-decoration-color 180ms ease;
+}
+
+.galleryLink:is(:hover, :focus-visible) .galleryTitle {
+  color: var(--accent-color);
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .galleryLink:hover .preview {
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--primary-color) 13%, transparent);
+  }
+  .galleryLink:hover .previewLoaded {
+    transform: scale(1.018);
+  }
+}
+
+@media (max-width: 1000px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 24px 16px 48px;
+  }
+}
+
+@media (pointer: coarse) {
+  .viewButton {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewButton,
+  .preview,
+  .previewImage,
+  .galleryTitle {
+    transition: none;
+  }
+  .galleryLink:hover .previewLoaded {
+    transform: none;
+  }
+}
