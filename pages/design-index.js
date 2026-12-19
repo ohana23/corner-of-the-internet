@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
 import ProfileHomeButton from "../components/ProfileHomeButton";
+import DesignIndexViewToggle from "../components/DesignIndexViewToggle";
 import ReadNextBackdrop from "../components/ReadNextBackdrop";
 import resources from "../data/design-index.json";
 import shell from "../stack.module.css";
@@ -12,40 +13,6 @@ const index = [...resources].sort((a, b) =>
 );
 
 const VIEW_KEY = "design-index-view";
-
-function ViewToggle({ view, onChange }) {
-  return (
-    <div className={layout.viewToggle} role="group" aria-label="Design Index view">
-      <button
-        type="button"
-        className={layout.viewButton}
-        aria-label="List view"
-        aria-pressed={view === "list"}
-        title="List view"
-        onClick={() => onChange("list")}
-      >
-        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
-          <path d="M6 5h11M6 10h11M6 15h11M3 5h.01M3 10h.01M3 15h.01" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        className={layout.viewButton}
-        aria-label="Gallery view"
-        aria-pressed={view === "gallery"}
-        title="Gallery view"
-        onClick={() => onChange("gallery")}
-      >
-        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
-          <rect x="3" y="3" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="11.5" y="3" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="3" y="11.5" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-          <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      </button>
-    </div>
-  );
-}
 
 // Capture the resource page, not just its domain. Tracking parameters do not
 // affect the image and would otherwise create separate screenshot cache keys.
@@ -159,7 +126,7 @@ export default function DesignIndex() {
               Articles and resources I&apos;d recommend to others.
             </p>
           </div>
-          <ViewToggle view={view} onChange={changeView} />
+          <DesignIndexViewToggle view={view} onChange={changeView} />
         </header>
         <div ref={scrollRef} className={shell.tableWrap}>
           {view === "gallery" ? (
