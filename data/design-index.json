@@ -1,5 +1,14 @@
 [
   {
+    "name": "Animation Vocabulary",
+    "url": "https://animations.dev/vocabulary",
+    "tags": [
+      "Animation",
+      "Motion"
+    ],
+    "added": "2026-12-19"
+  },
+  {
     "name": "Animations.dev",
     "url": "https://animations.dev",
     "tags": [
@@ -7,6 +16,24 @@
       "Web"
     ],
     "added": "2026-12-16"
+  },
+  {
+    "name": "Annual Report Archive",
+    "url": "https://annualreport.gallery",
+    "tags": [
+      "Editorial",
+      "Inspiration"
+    ],
+    "added": "2026-12-19"
+  },
+  {
+    "name": "Dead Simple Sites",
+    "url": "https://deadsimplesites.com/?ref=arcade",
+    "tags": [
+      "Web",
+      "Simplicity"
+    ],
+    "added": "2026-12-19"
   },
   {
     "name": "Deck.Gallery",
@@ -27,6 +54,15 @@
     "added": "2026-12-16"
   },
   {
+    "name": "Designing Twitter Video",
+    "url": "https://paulstamatiou.com/twitter-video",
+    "tags": [
+      "Product design",
+      "Prototyping"
+    ],
+    "added": "2026-12-19"
+  },
+  {
     "name": "Details That Make Interfaces Feel Better",
     "url": "https://jakub.kr/writing/details-that-make-interfaces-feel-better",
     "tags": [
@@ -34,6 +70,15 @@
       "Typography"
     ],
     "added": "2026-12-16"
+  },
+  {
+    "name": "Every Mac",
+    "url": "https://sheets.works/data-viz/every-mac",
+    "tags": [
+      "Data visualization",
+      "Apple"
+    ],
+    "added": "2026-12-19"
   },
   {
     "name": "Invisible Details of Interaction Design",
@@ -90,6 +135,15 @@
     "added": "2026-12-16"
   },
   {
+    "name": "Own a Graph",
+    "url": "https://staysaasy.com/strategy/2025/11/25/own-a-graph.html?ref=sidebar",
+    "tags": [
+      "Strategy",
+      "Metrics"
+    ],
+    "added": "2026-12-19"
+  },
+  {
     "name": "Staff Design",
     "url": "https://staff.design",
     "tags": [
@@ -97,6 +151,15 @@
       "Interviews"
     ],
     "added": "2026-12-16"
+  },
+  {
+    "name": "Sturgeon's Law",
+    "url": "https://en.wikipedia.org/wiki/Sturgeon%27s_law",
+    "tags": [
+      "Principles",
+      "Quality"
+    ],
+    "added": "2026-12-19"
   },
   {
     "name": "The Shape of AI",
@@ -108,6 +171,15 @@
     "added": "2026-12-16"
   },
   {
+    "name": "Ultramock",
+    "url": "https://www.ultramock.io",
+    "tags": [
+      "Mockups",
+      "3D"
+    ],
+    "added": "2026-12-19"
+  },
+  {
     "name": "Where Are Our Design Heroes?",
     "url": "https://vanschneider.com/blog/where-are-our-design-heroes/",
     "tags": [
@@ -115,5 +187,14 @@
       "Essay"
     ],
     "added": "2026-12-16"
+  },
+  {
+    "name": "Workspaces",
+    "url": "https://workspaces.xyz/",
+    "tags": [
+      "Workspaces",
+      "Inspiration"
+    ],
+    "added": "2026-12-19"
   }
 ]
