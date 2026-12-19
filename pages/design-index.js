@@ -117,14 +117,14 @@ function moveFocus(event) {
 export default function DesignIndex() {
   const contentRef = useRef(null);
   const scrollRef = useRef(null);
-  const [view, setView] = useState("list");
+  const [view, setView] = useState("gallery");
   const [hoveredLink, setHoveredLink] = useState(null);
   const [focusedLink, setFocusedLink] = useState(null);
 
   useEffect(() => {
     document.body.classList.add("loaded", "stack-page");
     try {
-      if (window.localStorage.getItem(VIEW_KEY) === "gallery") setView("gallery");
+      if (window.localStorage.getItem(VIEW_KEY) === "list") setView("list");
     } catch {
       // The toggle also works when local storage is unavailable.
     }
