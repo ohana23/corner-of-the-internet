@@ -9,15 +9,6 @@
     "added": "2026-12-19"
   },
   {
-    "name": "Animations.dev",
-    "url": "https://animations.dev",
-    "tags": [
-      "Animation",
-      "Web"
-    ],
-    "added": "2026-12-16"
-  },
-  {
     "name": "Annual Report Archive",
     "url": "https://annualreport.gallery",
     "tags": [
@@ -33,7 +24,8 @@
       "Web",
       "Simplicity"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/dead-simple-sites.webp"
   },
   {
     "name": "Deck.Gallery",
@@ -42,7 +34,8 @@
       "Slides",
       "Presentations"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/deck-gallery.webp"
   },
   {
     "name": "Design Engineering 101: Typeahead",
@@ -96,7 +89,8 @@
       "iOS",
       "Icons"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/ios-icon-gallery.webp"
   },
   {
     "name": "Laws of UX",
@@ -114,7 +108,8 @@
       "JavaScript",
       "Scrolling"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/lenis.webp"
   },
   {
     "name": "Limit the Number of Details",
@@ -132,7 +127,8 @@
       "React",
       "Motion"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/lucide-animated.webp"
   },
   {
     "name": "Own a Graph",
