@@ -1,0 +1,445 @@
+.calendar {
+  position: relative;
+  width: 138px;
+  height: 142px;
+  perspective: 580px;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 17px 14px #10192b29) drop-shadow(0 2px 2px #10192b28);
+}
+.sheet {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  text-align: center;
+  background: linear-gradient(#fff, #fdfdfd 80%, #eeeef2);
+  box-shadow:
+    inset 0 -1px 1px #0002,
+    0 1px 0 #bababe,
+    0 2px white,
+    0 3px #cacacf,
+    0 4px white,
+    0 5px #c4c4c9,
+    0 6px white,
+    0 7px #aaaab2;
+}
+.sheet span:first-child {
+  font-size: 21px;
+  color: #f03930;
+  letter-spacing: -0.045em;
+  padding-top: 12px;
+}
+.sheet span:last-child {
+  font-size: 86px;
+  line-height: 1;
+  font-weight: 300;
+  color: #121212;
+  letter-spacing: -0.065em;
+  margin: -6px 5px 8px 0;
+}
+.sheet:last-child {
+  transform-origin: center top;
+  box-shadow:
+    inset 0 -1px 1px #0002,
+    0 3px 6px #0002;
+  backface-visibility: hidden;
+  opacity: 0;
+  animation: flip 0.72s 0.29s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+@keyframes flip {
+  0% {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+  65% {
+    opacity: 1;
+    transform: rotateX(80deg);
+    filter: brightness(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateX(125deg);
+  }
+}
+.chat {
+  display: grid;
+  width: 244px;
+  gap: 10px;
+  font-size: 14px;
+  letter-spacing: -0.025em;
+}
+.question,
+.reply {
+  box-shadow:
+    0 10px 20px #182a4318,
+    0 1px 2px #16182417;
+  padding: 11px 15px;
+  line-height: 22px;
+}
+.question {
+  background: linear-gradient(160deg, #3692ff, #0667ed);
+  color: white;
+  border-radius: 22px 22px 5px 22px;
+  justify-self: end;
+}
+.reply {
+  position: relative;
+  background: white;
+  border-radius: 22px 22px 22px 5px;
+  justify-self: start;
+  animation: reply 0.88s 0.1s both;
+  overflow: hidden;
+}
+@keyframes reply {
+  0% {
+    opacity: 0;
+    width: 32px;
+  }
+  25%,
+  74% {
+    opacity: 1;
+    width: 32px;
+  }
+  100% {
+    width: 193px;
+  }
+}
+.dots {
+  display: flex;
+  gap: 4px;
+  position: absolute;
+  top: 19px;
+  opacity: 0;
+  animation: think 0.67s 0.14s backwards;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #93939b;
+  animation: bob 0.45s 0.22s;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.31s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes think {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.answer {
+  display: block;
+  white-space: nowrap;
+}
+.answer > * {
+  display: inline-block;
+  white-space: pre;
+  animation: word 0.21s calc(0.87s + var(--i) * 0.11s) backwards;
+}
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.answer kbd,
+.command kbd {
+  display: inline-grid;
+  place-items: center;
+  margin-left: 3px;
+  height: 21px;
+  min-width: 21px;
+  font: 15px var(--font-sans);
+  background: #f2f2f5;
+  border: 1px solid #dedee3;
+  box-shadow: 0 1px 0 #c4c4cb;
+  border-radius: 5px;
+}
+.landscape,
+.crop {
+  background: url(/tools/mountains.webp) center / 234px 145px no-repeat;
+}
+.landscape {
+  display: block;
+  position: relative;
+  width: 234px;
+  height: 145px;
+  border-radius: 12px;
+  transform: rotate(-4deg);
+  box-shadow:
+    0 16px 24px #16243133,
+    0 1px 4px #0e102338;
+}
+.landscape::before,
+.flash {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #06112d66;
+}
+.selection {
+  position: absolute;
+  top: 23px;
+  left: 46px;
+  width: 144px;
+  height: 92px;
+  border: 1px solid white;
+  box-shadow: 0 0 0 1px #0003;
+  animation: drag 1s 0.18s cubic-bezier(0.45, 0, 0.23, 1) backwards;
+}
+.crop {
+  position: absolute;
+  inset: 0;
+  background-position: -47px -24px;
+}
+@keyframes drag {
+  from {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+.size {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: -5px;
+  white-space: nowrap;
+  font: 10px/1.6 var(--font-mono);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #141620d9;
+  color: white;
+  animation: appear 0.2s 0.95s backwards;
+}
+.cross {
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  width: 15px;
+  height: 15px;
+  filter: drop-shadow(0 1px 2px #111);
+}
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  background: white;
+  top: 0;
+  left: 7px;
+  width: 1px;
+  height: 100%;
+}
+.cross::after {
+  transform: rotate(90deg);
+}
+.flash {
+  opacity: 0;
+  background: white;
+  animation: snap 0.38s 1.25s;
+}
+@keyframes snap {
+  12% {
+    opacity: 0.9;
+  }
+}
+.figma {
+  display: grid;
+  grid-template-columns: repeat(2, 57px);
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 10px 8px #251c3a26);
+}
+.figma span {
+  width: 57px;
+  height: 57px;
+  border-radius: 100% 0 0 100%;
+  background-image: linear-gradient(150deg, #fff4, transparent 53%, #0001);
+  box-shadow:
+    inset 0 2px 2px #fff6,
+    inset 0 -3px 3px #0001;
+  animation: assemble 0.57s calc(0.07s * var(--i))
+    cubic-bezier(0.28, 0.9, 0.28, 1.24) backwards;
+  --dx: -44px;
+  --dy: calc((var(--i) - 2) * 24px);
+}
+.figma span:nth-child(even) {
+  --dx: 44px;
+  border-radius: 0 100% 100% 0;
+}
+.figma span:nth-child(4) {
+  border-radius: 50%;
+}
+.figma span:last-child {
+  border-radius: 100% 0 100% 100%;
+}
+@keyframes assemble {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.55) rotate(40deg);
+  }
+}
+.raycast {
+  width: 236px;
+  padding: 7px;
+  background: linear-gradient(120deg, #323337, #18191b);
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    0 0 0 1px #0c0c12,
+    0 12px 24px #12132038;
+  border-radius: 15px;
+  color: #fcfcfd;
+  position: relative;
+  animation: launch 0.45s cubic-bezier(0.24, 0.98, 0.33, 1.15);
+}
+@keyframes launch {
+  from {
+    transform: translateY(-10px) scaleY(0.6);
+    opacity: 0;
+  }
+}
+.search,
+.command {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  gap: 10px;
+  padding: 8px;
+}
+.search {
+  border-bottom: 1px solid #ffffff22;
+  color: #d7d7de;
+  padding-bottom: 13px;
+}
+.search span {
+  font: 14px var(--font-mono);
+  letter-spacing: 0;
+  overflow: hidden;
+  width: 8ch;
+  border-right: 1px solid #ff635c;
+  animation: type 0.62s steps(8) 0.29s backwards;
+}
+@keyframes type {
+  from {
+    width: 0;
+  }
+}
+.command {
+  margin-top: 7px;
+  background: #ffffff16;
+  border-radius: 9px;
+  animation: appear 0.24s 0.61s backwards;
+}
+.command kbd {
+  margin-left: auto;
+  color: #eee;
+  background: #ffffff14;
+  box-shadow: none;
+  border-color: #ffffff1a;
+  animation: enter 0.32s 1.11s;
+}
+@keyframes enter {
+  50% {
+    transform: scale(0.86);
+    background: #ffffff66;
+  }
+}
+.raycast i {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  width: 5px;
+  height: 9px;
+  border-radius: 1px;
+  opacity: 0;
+  animation: burst 1.2s cubic-bezier(0.16, 0.72, 0.24, 1);
+}
+@keyframes burst {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + 60px))
+      rotate(calc(var(--turn) + 135deg));
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.collection {
+  display: grid;
+  place-items: center;
+}
+.collection span {
+  grid-area: 1/1;
+  width: 119px;
+  height: 155px;
+  border: 4px solid white;
+  border-radius: 10px;
+  background: white url(/tools/collection.webp) center / 300% 100% no-repeat;
+  box-shadow:
+    0 9px 16px #15132224,
+    0 1px 4px #15132220;
+  transform-origin: bottom center;
+  animation: fan 0.68s 0.13s cubic-bezier(0.25, 0.95, 0.25, 1.15) backwards;
+}
+.collection span:first-child {
+  background-position: left;
+  transform: translate(-39px, 6px) rotate(-17deg);
+}
+.collection span:nth-child(2) {
+  background-position: right;
+  transform: translate(39px, 6px) rotate(17deg);
+}
+.collection span:last-child {
+  transform: translateY(-12px) rotate(-3deg);
+}
+@keyframes fan {
+  from {
+    transform: translateY(6px) rotate(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet:last-child,
+  .reply,
+  .dots,
+  .dots i,
+  .answer > *,
+  .selection,
+  .size,
+  .flash,
+  .figma span,
+  .raycast,
+  .search span,
+  .command,
+  .command kbd,
+  .raycast i,
+  .collection span {
+    animation: none;
+  }
+}

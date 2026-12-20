@@ -1,0 +1,84 @@
+.airpods,
+.watch,
+.blender {
+  filter: drop-shadow(0 15px 12px #19243930) drop-shadow(0 2px 2px #0c1b301a);
+}
+.airpods {
+  width: 204px;
+  height: 204px;
+  transform: rotate(-7deg);
+  background: url(/tools/airpods.webp) right center / 1600% 100% no-repeat;
+  animation: openCase 0.48s steps(15) 0.2s backwards;
+}
+@keyframes openCase {
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 100% center;
+  }
+}
+.watch {
+  transform: rotate(9deg);
+}
+.dial {
+  animation: wake 0.32s 0.22s backwards;
+}
+@keyframes wake {
+  from {
+    opacity: 0;
+  }
+}
+.blender {
+  transform: rotate(-6deg);
+}
+.blades {
+  transform-origin: 0 0;
+  animation: blend 2.4s 0.38s cubic-bezier(0.36, 0, 0.21, 1);
+}
+.power {
+  animation: pulse 2.4s 0.26s;
+}
+@keyframes blend {
+  to {
+    transform: rotate(1080deg);
+  }
+}
+@keyframes pulse {
+  10%,
+  80% {
+    fill: #fcfcf6;
+    stroke: white;
+    stroke-width: 2px;
+  }
+}
+.car {
+  filter: drop-shadow(0 10px 8px #12173038);
+  overflow: visible;
+}
+.lights {
+  animation: lights 0.74s 0.24s backwards;
+}
+@keyframes lights {
+  0% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  43% {
+    opacity: 0.74;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .airpods,
+  .dial,
+  .blades,
+  .power,
+  .lights {
+    animation: none;
+  }
+}
