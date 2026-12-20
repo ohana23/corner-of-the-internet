@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import styles from "../styles.module.css";
 import artifactStyles from "../artifacts.module.css";
 import { reviews } from "../data/reviews";
@@ -401,17 +401,50 @@ function WorkCarousel({ company, dates, description, images, onImageSelect }) {
   );
 }
 
+function RecognitionMessage({ review, index, reduceMotion }) {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <motion.div
+      className={styles.chatBubble}
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{
+        type: "spring",
+        stiffness: 420,
+        damping: 26,
+        delay: reduceMotion ? 0 : 0.52 + index * 0.1,
+      }}
+    >
+      <p className={styles.chatBubbleText}>{review.text}</p>
+      <p className={styles.chatBubbleSubtitle}>— {review.by}</p>
+      <button
+        type="button"
+        className={styles.reaction}
+        aria-label={`Heart the message from ${review.by}`}
+        aria-pressed={liked}
+        onClick={() => setLiked(!liked)}
+      >
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
+          fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+          <path d="M12 21 3.5 12.5C-2 6.5 6 0 12 6c6-6 14 .5 8.5 6.5Z" />
+        </svg>
+      </button>
+    </motion.div>
+  );
+}
+
 function HomePage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hometownTime, setHometownTime] = useState(null);
   const [isAvatarHovered, setIsAvatarHovered] = useState(false);
   const [showReviews, setShowReviews] = useState(false);
-  const [isReviewsClosing, setIsReviewsClosing] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [selectedArtifact, setSelectedArtifact] = useState(null);
   const [isClosing, setIsClosing] = useState(false);
   const [closingDirection, setClosingDirection] = useState(null);
   const [procoreTooltipShakeKey, setProcoreTooltipShakeKey] = useState(0);
-  const firstReviewRef = useRef(null);
+  const recognitionRef = useRef(null);
   const closeButtonRef = useRef(null);
   const previousFocusRef = useRef(null);
   const touchStartRef = useRef(null);
@@ -623,20 +656,10 @@ function HomePage() {
     event.preventDefault();
     closeLightbox(event.deltaY > 0 ? "up" : "down");
   };
-  const handleReviewsToggle = () => {
-    if (showReviews) {
-      setIsReviewsClosing(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(
-        () => {
-          setShowReviews(false);
-          setIsReviewsClosing(false);
-        },
-        reviews.length * 100 + 300,
-      );
-    } else {
-      setShowReviews(true);
-    }
+  const closeReviews = () => {
+    setShowReviews(false);
+    recognitionRef.current?.focus({ preventScroll: true });
+    recognitionRef.current?.scrollIntoView({ block: "nearest" });
   };
 
   const handleWritingClick = (event) => {
@@ -657,19 +680,13 @@ function HomePage() {
   };
 
   useEffect(() => {
-    if (!showReviews || !firstReviewRef.current) return;
-
-    const frame = requestAnimationFrame(() => {
-      const top =
-        window.scrollY +
-        firstReviewRef.current.getBoundingClientRect().top -
-        window.innerHeight * 0.5;
-
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [showReviews]);
+    if (showReviews) {
+      recognitionRef.current?.scrollIntoView({
+        block: "start",
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    }
+  }, [showReviews, reduceMotion]);
 
   useEffect(() => {
     // Trigger animation after component mounts
@@ -890,13 +907,12 @@ function HomePage() {
             className={styles.recognitionSection}
             aria-label="Recognition"
           >
-            <h2
-              className={`${styles.reviewsButtonWrapper} ${showReviews && !isReviewsClosing ? styles.reviewsButtonWrapperSticky : ""}`}
-            >
+            <h2 className={styles.reviewsButtonWrapper}>
               <button
-                onClick={handleReviewsToggle}
+                ref={recognitionRef}
+                onClick={() => setShowReviews(!showReviews)}
                 type="button"
-                aria-expanded={showReviews && !isReviewsClosing}
+                aria-expanded={showReviews}
                 className={styles.reviewsButton}
               >
                 <span>Recognition</span>
@@ -907,20 +923,28 @@ function HomePage() {
             </h2>
             {showReviews && (
               <div className={styles.reviewsSection}>
+                <div className={styles.typing} aria-hidden="true">
+                  <span /><span /><span />
+                </div>
                 {reviews.map((review, index) => (
-                  <div
-                    key={index}
-                    ref={index === 0 ? firstReviewRef : null}
-                    className={`${styles.chatBubble} ${isReviewsClosing ? styles.chatBubbleClosing : ""}`}
-                    style={{
-                      "--open-delay": `${(0.4 * (1 - Math.pow(0.65, index))).toFixed(3)}s`,
-                      "--close-delay": `${(0.4 * (1 - Math.pow(0.65, reviews.length - 1 - index))).toFixed(3)}s`,
-                    }}
-                  >
-                    <p className={styles.chatBubbleText}>{review.text}</p>
-                    <p className={styles.chatBubbleSubtitle}>— {review.by}</p>
-                  </div>
+                  <RecognitionMessage
+                    key={review.by}
+                    review={review}
+                    index={index}
+                    reduceMotion={reduceMotion}
+                  />
                 ))}
+                <motion.div
+                  className={styles.receipt}
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: reduceMotion ? 0 : 0.7 + reviews.length * 0.1 }}
+                >
+                  <span>Read</span>
+                  <button type="button" className={styles.reviewsButton} onClick={closeReviews}>
+                    Close recognition <span aria-hidden="true">↑</span>
+                  </button>
+                </motion.div>
               </div>
             )}
           </section>
