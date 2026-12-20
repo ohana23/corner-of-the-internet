@@ -496,6 +496,7 @@
 /* Navigation Buttons */
 .navButtons,
 .recognitionSection {
+    --home-button-inline-padding: 20px;
     width: min(608px, calc(100vw - 56px));
 }
 
@@ -511,7 +512,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 10px 20px;
+    padding: 10px var(--home-button-inline-padding);
     font-size: var(--fs-16);
     line-height: var(--lh-caption);
     letter-spacing: var(--tr-caption);
@@ -616,8 +617,8 @@
     align-items: center;
     gap: 4px;
     min-height: 44px;
-    margin-inline-start: -12px;
-    padding: 0 12px;
+    margin: 0;
+    padding: 0 var(--home-button-inline-padding);
     border: 0;
     background: transparent;
     color: color-mix(in srgb, var(--primary-color) 80%, transparent);
