@@ -9,6 +9,15 @@
     "added": "2026-12-19"
   },
   {
+    "name": "Against the Odds",
+    "url": "https://www.goodreads.com/en/book/show/955045.Against_the_Odds",
+    "tags": [
+      "Inspiration",
+      "Craft"
+    ],
+    "added": "2026-12-19"
+  },
+  {
     "name": "Animation Vocabulary",
     "url": "https://animations.dev/vocabulary",
     "tags": [
@@ -109,6 +118,15 @@
     ],
     "added": "2026-12-16",
     "previewImage": "/design-index/ios-icon-gallery.webp"
+  },
+  {
+    "name": "Jony Ive",
+    "url": "https://books.apple.com/us/book/jony-ive/id630828116",
+    "tags": [
+      "Apple",
+      "Inspiration"
+    ],
+    "added": "2026-12-19"
   },
   {
     "name": "Laws of UX",
