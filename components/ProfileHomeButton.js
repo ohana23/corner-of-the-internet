@@ -1,16 +1,15 @@
-import { useState } from "react";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import styles from "./ProfileHomeButton.module.css";
 
 const LiquidMetal = dynamic(
   () => import("@paper-design/shaders-react").then((mod) => mod.LiquidMetal),
-  { ssr: false },
+  {
+    ssr: false,
+    loading: () => <span className={styles.shaderFallback} />,
+  },
 );
 
 export default function ProfileHomeButton() {
-  const [isHovered, setIsHovered] = useState(false);
-
   return (
     <button
       type="button"
@@ -19,22 +18,8 @@ export default function ProfileHomeButton() {
       onClick={() => {
         window.location.assign("/");
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
-      <Image
-        src="/avatar.webp"
-        alt=""
-        width={60}
-        height={60}
-        priority
-      />
-      <span
-        className={`${styles.shader} ${
-          isHovered ? styles.shaderVisible : ""
-        }`}
-        aria-hidden="true"
-      >
+      <span className={styles.shader} aria-hidden="true">
         <LiquidMetal
           style={{ width: "100%", height: "100%", borderRadius: "50%" }}
           image="/safari-pinned-tab.svg"
