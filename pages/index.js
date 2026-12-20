@@ -402,8 +402,6 @@ function WorkCarousel({ company, dates, description, images, onImageSelect }) {
 }
 
 function RecognitionMessage({ review, index, reduceMotion }) {
-  const [liked, setLiked] = useState(false);
-
   return (
     <motion.div
       className={styles.chatBubble}
@@ -418,18 +416,6 @@ function RecognitionMessage({ review, index, reduceMotion }) {
     >
       <p className={styles.chatBubbleText}>{review.text}</p>
       <p className={styles.chatBubbleSubtitle}>— {review.by}</p>
-      <button
-        type="button"
-        className={styles.reaction}
-        aria-label={`Heart the message from ${review.by}`}
-        aria-pressed={liked}
-        onClick={() => setLiked(!liked)}
-      >
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
-          fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-          <path d="M12 21 3.5 12.5C-2 6.5 6 0 12 6c6-6 14 .5 8.5 6.5Z" />
-        </svg>
-      </button>
     </motion.div>
   );
 }
