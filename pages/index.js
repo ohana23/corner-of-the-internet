@@ -431,6 +431,7 @@ function HomePage() {
   const [closingDirection, setClosingDirection] = useState(null);
   const [procoreTooltipShakeKey, setProcoreTooltipShakeKey] = useState(0);
   const recognitionRef = useRef(null);
+  const recognitionStartRef = useRef(null);
   const [floating, setFloating] = useState(false);
   const closeButtonRef = useRef(null);
   const previousFocusRef = useRef(null);
@@ -678,17 +679,13 @@ function HomePage() {
       behavior: reduceMotion ? "auto" : "smooth",
     });
 
-    // The sticky heading moves away from its section only once pinned.
-    const updatePosition = () => {
-      setFloating(heading.getBoundingClientRect().top > section.getBoundingClientRect().top + 1);
-    };
-    updatePosition();
-    window.addEventListener("scroll", updatePosition, { passive: true });
-    window.addEventListener("resize", updatePosition);
-    return () => {
-      window.removeEventListener("scroll", updatePosition);
-      window.removeEventListener("resize", updatePosition);
-    };
+    // Observe the original position, since the heading itself stays in view.
+    const inset = parseFloat(getComputedStyle(heading).top) || 12;
+    const observer = new IntersectionObserver(([entry]) => {
+      setFloating(!entry.isIntersecting && entry.boundingClientRect.top < inset);
+    }, { rootMargin: `-${inset}px 0px 0px` });
+    observer.observe(recognitionStartRef.current);
+    return () => observer.disconnect();
   }, [showReviews, reduceMotion]);
 
   useEffect(() => {
@@ -911,6 +908,7 @@ function HomePage() {
             className={styles.recognitionSection}
             aria-label="Recognition"
           >
+            <span ref={recognitionStartRef} className={styles.recognitionStart} aria-hidden="true" />
             <h2
               className={styles.reviewsButtonWrapper}
               data-open={showReviews}
