@@ -9,6 +9,7 @@ import { writing } from "../data/writing";
 import { isViewerMediaReady, preloadViewerMedia } from "../utils/viewerMedia";
 import { useViewerZoom } from "../utils/useViewerZoom";
 import SubstackIcon, { isSubstackUrl } from "../components/SubstackIcon";
+import Chevron from "../components/Chevron";
 import Tooltip from "../components/Tooltip";
 
 const LiquidMetal = dynamic(
@@ -876,13 +877,13 @@ function HomePage() {
           </div> */}
           <nav className={styles.navButtons} aria-label="Explore">
             <a href="/stack" className={styles.navButton}>
-              Tools I Use <span aria-hidden="true">→</span>
+              Tools I Use <Chevron direction="right" />
             </a>
             <a href="/design-index" className={styles.navButton}>
-              Design Index <span aria-hidden="true">→</span>
+              Design Index <Chevron direction="right" />
             </a>
             <a href="/hn" className={styles.navButton}>
-              Hacker News Reader <span aria-hidden="true">→</span>
+              Hacker News Reader <Chevron direction="right" />
             </a>
           </nav>
           <section
@@ -899,20 +900,9 @@ function HomePage() {
                 className={styles.reviewsButton}
               >
                 <span>Recognition</span>
-                <svg
-                  aria-hidden="true"
-                  className={styles.navButtonIconDown}
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
+                <span className={styles.reviewsCaret}>
+                  <Chevron direction="down" />
+                </span>
               </button>
             </h2>
             {showReviews && (
