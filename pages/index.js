@@ -847,7 +847,19 @@ function HomePage() {
             </p>
             <p>
               You’ll usually find me on my laptop in a coffee shop near
-              Fort&nbsp;Lauderdale. I’m a self‑teacher and a comedian at&nbsp;heart.
+              Fort&nbsp;Lauderdale, building something (or sometimes{" "}
+              <span className={styles.company}>
+                <Tooltip content="Read my writing" id="writing-tooltip">
+                  <a
+                    href="#writing"
+                    className={styles.linkButton}
+                    onClick={handleWritingClick}
+                  >
+                    writing
+                  </a>
+                </Tooltip>).
+              </span>{" "}
+              I’m a self‑teacher and a comedian at&nbsp;heart.
               Where others search for truth, I search for&nbsp;laughs. There’s more
               truth in the laughs&nbsp;anyway.
             </p>
@@ -862,40 +874,33 @@ function HomePage() {
               <p>Email me</p>
             </a>
           </div> */}
-          <div className={styles.navButtons}>
-            <a
-              href="#writing"
-              className={styles.navButton}
-              onClick={handleWritingClick}
-            >
-              <span>Writing</span>
-            </a>
-            <a
-              href="/stack"
-              className={styles.navButton}
-            >
-              <span>Tools I Use</span>
+          <nav className={styles.navButtons} aria-label="Explore">
+            <a href="/stack" className={styles.navButton}>
+              Tools I Use <span aria-hidden="true">→</span>
             </a>
             <a href="/design-index" className={styles.navButton}>
-              <span>Design Index</span>
+              Design Index <span aria-hidden="true">→</span>
             </a>
             <a href="/hn" className={styles.navButton}>
-              <span>Hacker News</span>
+              Hacker News Reader <span aria-hidden="true">→</span>
             </a>
-          </div>
+          </nav>
           <section
             className={styles.recognitionSection}
             aria-label="Recognition"
           >
-            <div
+            <h2
               className={`${styles.reviewsButtonWrapper} ${showReviews && !isReviewsClosing ? styles.reviewsButtonWrapperSticky : ""}`}
             >
               <button
                 onClick={handleReviewsToggle}
-                className={`${styles.navButton} ${styles.reviewsButton} ${showReviews && !isReviewsClosing ? styles.reviewsButtonActive : ""}`}
+                type="button"
+                aria-expanded={showReviews && !isReviewsClosing}
+                className={styles.reviewsButton}
               >
                 <span>Recognition</span>
                 <svg
+                  aria-hidden="true"
                   className={styles.navButtonIconDown}
                   width="14"
                   height="14"
@@ -909,7 +914,7 @@ function HomePage() {
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </button>
-            </div>
+            </h2>
             {showReviews && (
               <div className={styles.reviewsSection}>
                 {reviews.map((review, index) => (

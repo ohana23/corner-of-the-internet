@@ -214,6 +214,7 @@
 .textContainer .descriptionText,
 .textContainer .updatedAt,
 .textContainer .navButton,
+.textContainer .reviewsButtonWrapper,
 .textContainer .writingSection,
 .textContainer .workSection,
 .textContainer .hometownTime {
@@ -226,6 +227,7 @@
 .loaded .textContainer .descriptionText,
 .loaded .textContainer .updatedAt,
 .loaded .textContainer .navButton,
+.loaded .textContainer .reviewsButtonWrapper,
 .loaded .textContainer .writingSection,
 .loaded .textContainer .workSection,
 .loaded .textContainer .hometownTime {
@@ -252,7 +254,8 @@
     animation-delay: 1100ms;
 }
 
-.loaded .textContainer .navButton {
+.loaded .textContainer .navButton,
+.loaded .textContainer .reviewsButtonWrapper {
     animation-delay: 1200ms;
 }
 
@@ -491,6 +494,11 @@
 }
 
 /* Navigation Buttons */
+.navButtons,
+.recognitionSection {
+    width: min(608px, calc(100vw - 56px));
+}
+
 .navButtons {
     display: flex;
     flex-wrap: wrap;
@@ -545,18 +553,20 @@
         0 0 0 1px rgba(24, 24, 24, 0.18);
 }
 
-.navButton:focus-visible {
+.navButton:focus-visible,
+.reviewsButton:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
 }
 
 /* Reviews Button */
 .recognitionSection {
-    width: 100%;
+    margin-top: 40px;
 }
 
 .reviewsButtonWrapper {
-    margin-top: 10px;
+    margin: 0;
+    background: var(--background-color);
 }
 
 .reviewsButtonWrapperSticky {
@@ -566,7 +576,18 @@
 }
 
 .reviewsButton {
-    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 0;
+    border: 0;
+    border-block: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    cursor: pointer;
+    background: transparent;
+    color: var(--primary-color);
+    font-weight: var(--fw-medium);
     font-family: var(--font-sans);
     font-size: var(--fs-16);
     line-height: var(--lh-caption);
@@ -579,7 +600,7 @@
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.reviewsButtonActive .navButtonIconDown {
+.reviewsButton[aria-expanded="true"] .navButtonIconDown {
     transform: rotate(180deg);
 }
 
@@ -802,7 +823,7 @@
     flex-direction: column;
     gap: 56px;
     width: 100%;
-    margin-top: 72px;
+    margin-top: 40px;
     padding-bottom: 72px;
 }
 
@@ -957,7 +978,6 @@
 @media (max-width: 480px) {
     .workSection {
         gap: 48px;
-        margin-top: 56px;
         padding-bottom: 56px;
     }
 
