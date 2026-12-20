@@ -566,16 +566,10 @@
 
 .reviewsButtonWrapper {
     margin: 0;
-    background: var(--background-color);
-}
-
-.reviewsButtonWrapperSticky {
-    position: sticky;
-    top: 20px;
-    z-index: 100;
 }
 
 .reviewsButton {
+    scroll-margin-top: 12vh;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -611,14 +605,103 @@
     }
 }
 
-/* Reviews Section */
+/* Recognition conversation */
 .reviewsSection {
-    width: 100%;
-    margin-top: 20px;
+    position: relative;
+    margin-top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    animation: fadeIn 0.3s ease-out;
+    gap: 20px;
+}
+
+.typing {
+    position: absolute;
+    display: flex;
+    gap: 4px;
+    padding: 15px 16px;
+    background: #e1e2e7;
+    border-radius: 20px 20px 20px 4px;
+    pointer-events: none;
+    animation: typingExit 120ms 420ms ease-in forwards;
+}
+
+.typing span {
+    width: 7px;
+    height: 7px;
+    background: #737580;
+    border-radius: 50%;
+    animation: typingDot 340ms ease-in-out;
+}
+
+.typing span:nth-child(2) { animation-delay: 70ms; }
+.typing span:nth-child(3) { animation-delay: 140ms; }
+
+@keyframes typingDot {
+    50% { transform: translateY(-4px); opacity: 0.45; }
+}
+
+@keyframes typingExit {
+    to { opacity: 0; transform: scale(0.85); }
+}
+
+.receipt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: -16px;
+    color: #65656a;
+    font-size: var(--fs-14);
+}
+
+.reaction {
+    position: absolute;
+    top: -16px;
+    right: -14px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    color: #65656a;
+    border-radius: 50%;
+}
+
+.reaction svg {
+    box-sizing: content-box;
+    padding: 7px;
+    background: var(--background-color);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+    transition: transform 220ms cubic-bezier(.2, 1.6, .4, 1), opacity 140ms;
+}
+
+.reaction[aria-pressed="true"] svg {
+    color: #d51d52;
+    transform: scale(1.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .chatBubble:not(:hover) .reaction[aria-pressed="false"]:not(:focus-visible) svg {
+        opacity: 0;
+        transform: scale(0.65);
+    }
+
+    .reaction:hover svg {
+        color: #d51d52;
+    }
+}
+
+.chatBubble:focus-within,
+.receipt:focus-within {
+    opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .typing { display: none; }
+    .reaction svg { transition: none; }
 }
 
 /* Writing */
@@ -1046,47 +1129,15 @@
 
 /* Chat Bubble */
 .chatBubble {
-    background-color: var(--accent-color);
+    position: relative;
+    box-sizing: border-box;
+    background-color: #0965ce;
     color: white;
     padding: 16px 20px;
-    border-radius: 20px;
-    border-bottom-left-radius: 4px;
-    max-width: 85%;
+    border-radius: 20px 20px 20px 4px;
+    max-width: 94%;
     width: fit-content;
     transform-origin: bottom left;
-    transform: scale(0);
-    opacity: 0;
-    animation: bubblePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    animation-delay: var(--open-delay, 0s);
-}
-
-@keyframes bubblePop {
-    0% {
-        transform: scale(0);
-        opacity: 0;
-    }
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-.chatBubbleClosing {
-    transform: scale(1);
-    opacity: 1;
-    animation: bubbleClose 0.1s cubic-bezier(0.4, 0, 1, 1) forwards !important;
-    animation-delay: var(--close-delay, 0s) !important;
-}
-
-@keyframes bubbleClose {
-    0% {
-        transform: scale(1);
-        opacity: 1;
-    }
-    100% {
-        transform: scale(0);
-        opacity: 0;
-    }
 }
 
 .chatBubbleText {
@@ -1105,7 +1156,7 @@
     line-height: var(--lh-caption);
     letter-spacing: var(--tr-caption);
     margin: 8px 0 0 0;
-    opacity: 0.7;
+    opacity: 0.92;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
