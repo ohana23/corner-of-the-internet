@@ -561,7 +561,7 @@
 
 /* Reviews Button */
 .recognitionSection {
-    margin-top: 40px;
+    margin-top: 12px;
 }
 
 .reviewsButtonWrapper {
@@ -578,30 +578,37 @@
 .reviewsButton {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 56px;
-    padding: 12px 0;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0;
     border: 0;
-    border-block: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-    cursor: pointer;
     background: transparent;
-    color: var(--primary-color);
-    font-weight: var(--fw-medium);
+    color: color-mix(in srgb, var(--primary-color) 80%, transparent);
     font-family: var(--font-sans);
-    font-size: var(--fs-16);
+    font-size: var(--fs-14);
+    font-weight: var(--fw-medium);
     line-height: var(--lh-caption);
-    letter-spacing: var(--tr-caption);
+    cursor: pointer;
 }
 
-.navButtonIconDown {
-    width: 14px;
-    opacity: 1;
-    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+.reviewsButton:hover,
+.reviewsButton[aria-expanded="true"] {
+    color: var(--primary-color);
 }
 
-.reviewsButton[aria-expanded="true"] .navButtonIconDown {
+.reviewsCaret {
+    display: flex;
+    transition: transform 0.2s ease;
+}
+
+.reviewsButton[aria-expanded="true"] .reviewsCaret {
     transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reviewsCaret {
+        transition: none;
+    }
 }
 
 /* Reviews Section */
