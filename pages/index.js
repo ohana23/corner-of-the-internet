@@ -402,8 +402,6 @@ function WorkCarousel({ company, dates, description, images, onImageSelect }) {
 }
 
 function RecognitionMessage({ review, index, reduceMotion }) {
-  const [liked, setLiked] = useState(false);
-
   return (
     <motion.div
       className={styles.chatBubble}
@@ -418,18 +416,6 @@ function RecognitionMessage({ review, index, reduceMotion }) {
     >
       <p className={styles.chatBubbleText}>{review.text}</p>
       <p className={styles.chatBubbleSubtitle}>— {review.by}</p>
-      <button
-        type="button"
-        className={styles.reaction}
-        aria-label={`Heart the message from ${review.by}`}
-        aria-pressed={liked}
-        onClick={() => setLiked(!liked)}
-      >
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
-          fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-          <path d="M12 21 3.5 12.5C-2 6.5 6 0 12 6c6-6 14 .5 8.5 6.5Z" />
-        </svg>
-      </button>
     </motion.div>
   );
 }
@@ -445,6 +431,7 @@ function HomePage() {
   const [closingDirection, setClosingDirection] = useState(null);
   const [procoreTooltipShakeKey, setProcoreTooltipShakeKey] = useState(0);
   const recognitionRef = useRef(null);
+  const [floating, setFloating] = useState(false);
   const closeButtonRef = useRef(null);
   const previousFocusRef = useRef(null);
   const touchStartRef = useRef(null);
@@ -656,10 +643,13 @@ function HomePage() {
     event.preventDefault();
     closeLightbox(event.deltaY > 0 ? "up" : "down");
   };
-  const closeReviews = () => {
-    setShowReviews(false);
-    recognitionRef.current?.focus({ preventScroll: true });
-    recognitionRef.current?.scrollIntoView({ block: "nearest" });
+  const toggleReviews = () => {
+    if (showReviews && floating) {
+      // Return to the original heading before removing the messages below it.
+      recognitionRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    setFloating(false);
+    setShowReviews(!showReviews);
   };
 
   const handleWritingClick = (event) => {
@@ -680,12 +670,25 @@ function HomePage() {
   };
 
   useEffect(() => {
-    if (showReviews) {
-      recognitionRef.current?.scrollIntoView({
-        block: "start",
-        behavior: reduceMotion ? "auto" : "smooth",
-      });
-    }
+    if (!showReviews) return;
+    const section = recognitionRef.current;
+    const heading = section.querySelector("h2");
+    section.scrollIntoView({
+      block: "start",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+
+    // The sticky heading moves away from its section only once pinned.
+    const updatePosition = () => {
+      setFloating(heading.getBoundingClientRect().top > section.getBoundingClientRect().top + 1);
+    };
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    window.addEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("scroll", updatePosition);
+      window.removeEventListener("resize", updatePosition);
+    };
   }, [showReviews, reduceMotion]);
 
   useEffect(() => {
@@ -904,13 +907,17 @@ function HomePage() {
             </a>
           </nav>
           <section
+            ref={recognitionRef}
             className={styles.recognitionSection}
             aria-label="Recognition"
           >
-            <h2 className={styles.reviewsButtonWrapper}>
+            <h2
+              className={styles.reviewsButtonWrapper}
+              data-open={showReviews}
+              data-floating={floating}
+            >
               <button
-                ref={recognitionRef}
-                onClick={() => setShowReviews(!showReviews)}
+                onClick={toggleReviews}
                 type="button"
                 aria-expanded={showReviews}
                 className={styles.reviewsButton}
@@ -940,10 +947,7 @@ function HomePage() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: reduceMotion ? 0 : 0.7 + reviews.length * 0.1 }}
                 >
-                  <span>Read</span>
-                  <button type="button" className={styles.reviewsButton} onClick={closeReviews}>
-                    Close recognition <span aria-hidden="true">↑</span>
-                  </button>
+                  Read
                 </motion.div>
               </div>
             )}
