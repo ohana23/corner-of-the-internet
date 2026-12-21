@@ -6,7 +6,8 @@
       "Essay",
       "Strategy"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/against-boring-planning.webp"
   },
   {
     "name": "Against the Odds: An Autobiography",
@@ -16,7 +17,7 @@
       "Craft"
     ],
     "added": "2026-12-19",
-    "previewImage": "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1356144428i/955045.jpg",
+    "previewImage": "/design-index/covers/against-the-odds.webp",
     "previewFit": "contain"
   },
   {
@@ -26,7 +27,8 @@
       "Animation",
       "Motion"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/animation-vocabulary.webp"
   },
   {
     "name": "Annual Report Archive",
@@ -35,7 +37,8 @@
       "Editorial",
       "Inspiration"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/annual-report-archive.webp"
   },
   {
     "name": "Creative Selection: Inside Apple’s Design Process During the Golden Age of Steve Jobs",
@@ -44,7 +47,8 @@
       "Apple",
       "Craft"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/creative-selection.webp"
   },
   {
     "name": "Dead Simple Sites",
@@ -73,7 +77,8 @@
       "Keyboard",
       "Accessibility"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/design-engineering-101.webp"
   },
   {
     "name": "Designing Twitter Video",
@@ -82,7 +87,8 @@
       "Product design",
       "Prototyping"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/designing-twitter-video.webp"
   },
   {
     "name": "Details That Make Interfaces Feel Better",
@@ -91,7 +97,8 @@
       "CSS",
       "Typography"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/details-that-make-interfaces-feel-better.webp"
   },
   {
     "name": "Every Mac",
@@ -100,7 +107,8 @@
       "Data visualization",
       "Apple"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/every-mac.webp"
   },
   {
     "name": "Interface Lineage",
@@ -110,7 +118,7 @@
       "UI patterns"
     ],
     "added": "2026-12-21",
-    "previewImage": "https://interfacelineage.com/og-film-a-v1.webp"
+    "previewImage": "/design-index/covers/interface-lineage.webp"
   },
   {
     "name": "Invisible Details of Interaction Design",
@@ -119,7 +127,8 @@
       "Gestures",
       "Craft"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/invisible-details-of-interaction-design.webp"
   },
   {
     "name": "iOS Icon Gallery",
@@ -138,7 +147,9 @@
       "Apple",
       "Inspiration"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/jony-ive.webp",
+    "previewFit": "contain"
   },
   {
     "name": "Laws of UX",
@@ -147,7 +158,8 @@
       "Psychology",
       "Usability"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/laws-of-ux.webp"
   },
   {
     "name": "Lenis",
@@ -166,7 +178,8 @@
       "Simplicity",
       "Craft"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/limit-the-number-of-details.webp"
   },
   {
     "name": "Lucide Animated",
@@ -185,7 +198,8 @@
       "Strategy",
       "Metrics"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/own-a-graph.webp"
   },
   {
     "name": "Refactoring UI",
@@ -194,7 +208,8 @@
       "Product design",
       "Craft"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/refactoring-ui.webp"
   },
   {
     "name": "Staff Design",
@@ -203,7 +218,8 @@
       "Careers",
       "Interviews"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/staff-design.webp"
   },
   {
     "name": "Sturgeon's Law",
@@ -212,7 +228,8 @@
       "Principles",
       "Quality"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/sturgeon-s-law.webp"
   },
   {
     "name": "The Shape of AI",
@@ -221,7 +238,8 @@
       "AI",
       "UX patterns"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/the-shape-of-ai.webp"
   },
   {
     "name": "Ultramock",
@@ -230,7 +248,8 @@
       "Mockups",
       "3D"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/ultramock.webp"
   },
   {
     "name": "Where Are Our Design Heroes?",
@@ -239,7 +258,8 @@
       "Culture",
       "Essay"
     ],
-    "added": "2026-12-16"
+    "added": "2026-12-16",
+    "previewImage": "/design-index/covers/where-are-our-design-heroes.webp"
   },
   {
     "name": "Workspaces",
@@ -248,6 +268,7 @@
       "Workspaces",
       "Inspiration"
     ],
-    "added": "2026-12-19"
+    "added": "2026-12-19",
+    "previewImage": "/design-index/covers/workspaces.webp"
   }
 ]
