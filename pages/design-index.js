@@ -36,6 +36,7 @@ function GalleryPreview({ item }) {
         <img
           className={status === "loaded" ? layout.previewImage + " " + layout.previewLoaded : layout.previewImage}
           src={previewSource(item)}
+          style={item.previewFit === "contain" ? { objectFit: "contain", objectPosition: "center", padding: 10, boxSizing: "border-box" } : undefined}
           alt=""
           width="720"
           height="450"
