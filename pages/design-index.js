@@ -14,37 +14,25 @@ const index = [...resources].sort((a, b) =>
 
 const VIEW_KEY = "design-index-view";
 
-// Capture the resource page, not just its domain. Tracking parameters do not
-// affect the image and would otherwise create separate screenshot cache keys.
-function previewSource(item) {
-  if (item.previewImage) return item.previewImage;
-  const url = new URL(item.previewUrl || item.url);
-  url.searchParams.delete("ref");
-  url.hash = "";
-  return `https://image.thum.io/get/width/720/crop/750/noanimate/${url.href}`;
-}
-
-function GalleryPreview({ item }) {
-  const [status, setStatus] = useState("loading");
+function GalleryPreview({ item, eager }) {
+  const [failed, setFailed] = useState(false);
   const hostname = new URL(item.url).hostname.replace(/^www\./, "");
 
   return (
     <div className={layout.preview} aria-hidden="true">
-      {status === "error" ? (
+      {!item.previewImage || failed ? (
         <span className={layout.previewFallback}>{hostname}</span>
       ) : (
         <img
-          className={status === "loaded" ? layout.previewImage + " " + layout.previewLoaded : layout.previewImage}
-          src={previewSource(item)}
+          className={layout.previewImage}
+          src={item.previewImage}
           style={item.previewFit === "contain" ? { objectFit: "contain", objectPosition: "center", padding: 10, boxSizing: "border-box" } : undefined}
           alt=""
           width="720"
           height="450"
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
-          referrerPolicy="no-referrer"
-          onLoad={() => setStatus("loaded")}
-          onError={() => setStatus("error")}
+          onError={() => setFailed(true)}
         />
       )}
     </div>
@@ -54,7 +42,7 @@ function GalleryPreview({ item }) {
 function Gallery({ items }) {
   return (
     <ul className={layout.gallery} aria-label="Design resources">
-      {items.map(item => (
+      {items.map((item, position) => (
         <li key={item.url} className={layout.galleryItem}>
           <a
             className={layout.galleryLink}
@@ -62,7 +50,7 @@ function Gallery({ items }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <GalleryPreview item={item} />
+            <GalleryPreview item={item} eager={position < 3} />
             <span className={layout.galleryTitle}>{item.name}</span>
           </a>
         </li>
