@@ -379,6 +379,7 @@ export default function StackPage() {
           data-visible={mobile || (!!selection && !selection.closing)}
         >
           <div />
+          <span />
         </div>
         <div className={styles.home}>
           <ProfileHomeButton />

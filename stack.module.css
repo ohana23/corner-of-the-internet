@@ -432,7 +432,7 @@
 .ambient,
 .ambient::before,
 .ambient::after,
-.ambient > div {
+.ambient > * {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -459,7 +459,7 @@
 
     .ambient::before,
     .ambient::after,
-    .ambient > div {
+    .ambient > * {
         transition: color 620ms ease, background-position 620ms ease;
     }
 }
@@ -467,20 +467,22 @@
 .ambient::before {
     content: "";
     color: var(--bloom);
-    background: radial-gradient(ellipse 62% 69% at 25% 24%, currentColor, transparent) var(--light-x) var(--light-y) / 140% 135% no-repeat;
+    background: radial-gradient(ellipse 47% 52% at 31% 30%, currentColor, transparent) var(--light-x) var(--light-y) / 140% 135% no-repeat;
 }
 
 .ambient > div {
     color: var(--accent);
-    background: radial-gradient(ellipse 52% 64% at 80% 32%, currentColor, transparent) var(--light-y) var(--light-x) / 130% 140% no-repeat;
+    background: radial-gradient(ellipse 44% 48% at 69% 36%, currentColor, transparent) var(--light-y) var(--light-x) / 130% 140% no-repeat;
+}
+
+.ambient > span {
+    color: var(--edge);
+    background: radial-gradient(ellipse 42% 54% at 50% 86%, currentColor, transparent) var(--light-x) bottom / 160% 100% no-repeat;
 }
 
 .ambient::after {
     content: "";
-    color: var(--edge);
-    background:
-        radial-gradient(ellipse 60% 55% at 50% 72%, rgba(0,0,0,.32), transparent),
-        radial-gradient(ellipse 46% 55% at 50% 108%, currentColor, transparent) var(--light-x) bottom / 175% 100% no-repeat;
+    background: radial-gradient(ellipse 65% 55% at 50% 70%, rgba(0,0,0,.58), transparent);
 }
 
 .detail[open],
@@ -504,34 +506,48 @@
     }
 }
 
-/* Move the two light sources independently, keeping the caption shade fixed. */
+/* Each color follows its own loop beneath the stationary caption shade. */
 @media (prefers-reduced-motion: no-preference) {
     .ambient {
         overflow: hidden;
     }
 
     .ambient::before {
-        animation: bloomDrift 28s ease-in-out -7s infinite paused;
+        animation: bloomDrift 11s ease-in-out -1.5s infinite paused;
     }
 
     .ambient > div {
-        animation: accentDrift 36s ease-in-out -24s infinite paused;
+        animation: accentDrift 13s ease-in-out -8s infinite paused;
+    }
+
+    .ambient > span {
+        animation: edgeDrift 16s ease-in-out -3s infinite paused;
     }
 
     .ambient[data-visible="true"]::before,
-    .ambient[data-visible="true"] > div {
+    .ambient[data-visible="true"] > * {
         animation-play-state: running;
     }
 }
 
+/* Keep the transformed bounds beyond the viewport at every stop. */
 @keyframes bloomDrift {
-    0%, 100% { transform: translate(-6%, -3%) scale(1.14); }
-    40% { transform: translate(4%, 5%) scale(1.12); }
-    72% { transform: translate(-2%, 7%) scale(1.16); }
+    0%, 100% { transform: translate(-6%, 18%) scale(1.15, 1.4); }
+    30% { transform: translate(22%, 9%) scale(1.47, 1.22); }
+    58% { transform: translate(10%, -9%) scale(1.24, 1.22); }
+    80% { transform: translate(-9%, 4%) scale(1.23, 1.12); }
 }
 
 @keyframes accentDrift {
-    0%, 100% { transform: translate(5%, -5%) scale(1.12); }
-    35% { transform: translate(-6%, 1%) scale(1.14); }
-    68% { transform: translate(1%, 7%) scale(1.16); }
+    0%, 100% { transform: translate(7%, 4%) scale(1.18, 1.12); }
+    27% { transform: translate(-14%, 24%) scale(1.32, 1.52); }
+    53% { transform: translate(-22%, -5%) scale(1.48, 1.15); }
+    79% { transform: translate(3%, -12%) scale(1.12, 1.28); }
+}
+
+@keyframes edgeDrift {
+    0%, 100% { transform: translate(-22%, 4%) scale(1.48, 1.12); }
+    34% { transform: translate(3%, -24%) scale(1.1, 1.52); }
+    65% { transform: translate(24%, -6%) scale(1.52, 1.18); }
+    84% { transform: translate(-2%, 6%) scale(1.18, 1.15); }
 }
