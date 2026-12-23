@@ -135,10 +135,13 @@ function useMagnet(grid, active) {
         const distance = Math.hypot(dx, dy);
         if (distance < point.radius) {
           const pull = 0.18 * (1 - distance / point.radius);
-          point.button.style.transform = `translate(${dx * pull}px, ${dy * pull}px)`;
+          point.button.style.setProperty(
+            "--magnet",
+            `${dx * pull}px ${dy * pull}px`,
+          );
           point.moved = true;
         } else if (point.moved) {
-          point.button.style.transform = "";
+          point.button.style.removeProperty("--magnet");
           point.moved = false;
         }
       }
@@ -151,7 +154,9 @@ function useMagnet(grid, active) {
     function reset() {
       cancelAnimationFrame(frame);
       frame = null;
-      positions?.forEach(({ button }) => (button.style.transform = ""));
+      positions?.forEach(({ button }) =>
+        button.style.removeProperty("--magnet"),
+      );
       positions = null;
     }
     area.addEventListener("pointermove", move);
@@ -208,53 +213,64 @@ function scatter(grid, origin) {
   });
 }
 
-function zoomFrom(small, large) {
-  const x = small.left - large.left + (small.width - large.width) / 2;
-  const y = small.top - large.top + (small.height - large.height) / 2;
-  return `translate(${x}px, ${y}px) scale(${small.width / large.width})`;
-}
-
-function ToolDetail({ selection, onReturn, onClose }) {
-  const { item, origin, start, closing } = selection;
+// The button in the dialog is a transparent target. Its grid counterpart
+// keeps the original image mounted and moves into this space.
+function ToolDetail({ selection, setSelection }) {
+  const { item, origin, closing } = selection;
   const dialog = useRef(null);
-  const hero = useRef(null);
+  const target = useRef(null);
 
   useLayoutEffect(() => {
     const modal = dialog.current;
     modal.showModal();
     modal.focus({ preventScroll: true });
-    const button = hero.current;
-    if (!reducedMotion()) {
-      button.animate(
-        [
-          { transform: zoomFrom(start, button.getBoundingClientRect()) },
-          { transform: "none" },
-        ],
-        { duration: 550, easing: "cubic-bezier(.2,.85,.19,1.04)" },
+
+    function position() {
+      const from = origin.parentElement.getBoundingClientRect();
+      const to = target.current.getBoundingClientRect();
+      // Render at full resolution and scale down into the grid slot.
+      // Scaling a grid-sized bitmap up softens the icon in WebKit.
+      origin.style.setProperty("--rest-scale", from.width / to.width);
+      origin.style.setProperty(
+        "--zoom",
+        `translate(${to.left - from.left}px, ${to.top - from.top}px)`,
       );
     }
-    return () => modal.close();
-  }, [start]);
+    position();
+    // Establish the starting scale before enabling the transition.
+    origin.getBoundingClientRect();
+    origin.dataset.zoomReady = "true";
+    modal.dataset.ready = "true";
+    const observer = new ResizeObserver(position);
+    observer.observe(modal);
+    observer.observe(target.current);
+    observer.observe(origin.parentElement);
+    modal.addEventListener("scroll", position);
+    return () => {
+      observer.disconnect();
+      modal.removeEventListener("scroll", position);
+      delete origin.dataset.zoomReady;
+      origin.style.removeProperty("--rest-scale");
+      origin.style.removeProperty("--zoom");
+      modal.close();
+    };
+  }, [origin]);
 
-  function close() {
-    if (closing) return;
-    if (reducedMotion()) return onClose();
-    onReturn();
-    // Start at the current visual position, even if the opening zoom is unfinished.
-    const button = hero.current;
-    const current = button.getBoundingClientRect();
-    button.getAnimations().forEach((animation) => animation.cancel());
-    const end = origin.getBoundingClientRect();
-    const full = button.getBoundingClientRect();
-    const animation = button.animate(
-      [current, end].map((rect) => ({ transform: zoomFrom(rect, full) })),
-      {
-        duration: 420,
-        easing: "cubic-bezier(.22,.74,.22,1)",
-        fill: "forwards",
+  useLayoutEffect(() => {
+    if (!closing) return;
+    // CSS reverses in place. A subsequent click invalidates this particular
+    // return, even if its transition has already queued a completion callback.
+    const grid = origin.closest("ul");
+    const flights = grid.getAnimations({ subtree: true });
+    Promise.allSettled(flights.map((animation) => animation.finished)).then(
+      () => {
+        setSelection((current) => (current === selection ? null : current));
       },
     );
-    animation.onfinish = onClose;
+  }, [closing, origin, selection, setSelection]);
+
+  function toggle() {
+    setSelection({ ...selection, closing: !closing });
   }
 
   return (
@@ -266,21 +282,16 @@ function ToolDetail({ selection, onReturn, onClose }) {
       data-closing={closing}
       onCancel={(event) => {
         event.preventDefault();
-        close();
+        if (!closing) toggle();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
+      onClick={toggle}
     >
       <button
         type="button"
         className={styles.hero}
-        ref={hero}
-        aria-label="Return to all tools"
-        onClick={close}
-      >
-        <Icon item={item} />
-      </button>
+        ref={target}
+        aria-label={closing ? `Show ${item.name}` : "Return to all tools"}
+      />
       <div className={styles.caption}>
         <h2 id="tool-name">{item.name}</h2>
         <p id="tool-description">{item.description}</p>
@@ -288,8 +299,7 @@ function ToolDetail({ selection, onReturn, onClose }) {
       <button
         className={styles.close}
         type="button"
-        aria-label="Close"
-        onClick={close}
+        aria-label={closing ? "Reopen" : "Close"}
       >
         <svg
           width="20"
@@ -331,7 +341,7 @@ export default function StackPage() {
     }
     origin.focus({ preventScroll: true });
     if (!reducedMotion()) scatter(grid.current, origin);
-    setSelection({ item, origin, start: origin.getBoundingClientRect() });
+    setSelection({ item, origin, closing: false });
   }
 
   return (
@@ -381,11 +391,7 @@ export default function StackPage() {
           ))}
         </ul>
         {selection && (
-          <ToolDetail
-            selection={selection}
-            onReturn={() => setSelection({ ...selection, closing: true })}
-            onClose={() => setSelection(null)}
-          />
+          <ToolDetail selection={selection} setSelection={setSelection} />
         )}
       </main>
     </>

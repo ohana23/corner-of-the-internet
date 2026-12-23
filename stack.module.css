@@ -2,6 +2,7 @@
     position: fixed;
     inset: 0;
     background: var(--background-color);
+    --hero-size: clamp(100px, min(43vw, 25vh), 192px);
     --corner: max(16px, env(safe-area-inset-left));
     --top: max(16px, env(safe-area-inset-top));
 }
@@ -74,7 +75,27 @@
 }
 
 .slot[data-selected="true"] {
-    opacity: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.slot[data-selected="true"] .tool {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--hero-size);
+    height: var(--hero-size);
+    transform-origin: top left;
+    transform: translate(0, 0) scale(var(--rest-scale));
+}
+
+.tool[data-zoom-ready] {
+    transition: transform 420ms cubic-bezier(.22,.74,.22,1);
+}
+
+.grid[data-scattered="true"] .tool[data-zoom-ready] {
+    transform: var(--zoom) scale(1);
+    transition: transform 550ms cubic-bezier(.2,.85,.19,1), translate 180ms ease-out;
 }
 
 .tool,
@@ -102,15 +123,16 @@
     /* Keep shadow and blur on one layer during the flight. */
     --shadow: drop-shadow(0 1px 1px #15182714) drop-shadow(0 3px 4px #1518270d);
     filter: var(--shadow);
+    translate: var(--magnet, none);
     transition:
-        transform 230ms cubic-bezier(.2,.7,.3,1),
+        translate 230ms cubic-bezier(.2,.7,.3,1),
         filter 175ms ease-out;
 }
 
 .grid[data-scattered="true"] .slot:not([data-selected="true"]) .tool {
     filter: var(--shadow) blur(var(--blur, 0px));
     transition:
-        transform 230ms cubic-bezier(.2,.7,.3,1),
+        translate 230ms cubic-bezier(.2,.7,.3,1),
         filter 185ms ease-in;
 }
 
@@ -126,7 +148,6 @@
     mask: var(--squircle) center / 100% 100% no-repeat;
     background: linear-gradient(white, #fafafb);
     pointer-events: none;
-    transition: transform 160ms ease;
 }
 
 .icon::after {
@@ -177,7 +198,6 @@
     outline-offset: 5px;
 }
 
-.tool:active .icon,
 .close:active {
     transform: scale(.95);
 }
@@ -215,17 +235,15 @@
 
 .hero {
     flex: none;
-    width: clamp(100px, min(43vw, 25vh), 192px);
+    width: var(--hero-size);
     height: auto;
     aspect-ratio: 1;
     cursor: zoom-out;
-    filter: drop-shadow(0 2px 2px #12152614) drop-shadow(0 10px 12px #15182714);
 }
 
 .caption {
     margin-top: 32px;
     max-width: 390px;
-    animation: reveal 290ms 235ms both;
 }
 
 .caption h2,
@@ -249,25 +267,21 @@
 .close {
     border-radius: 50%;
     background: color-mix(in srgb, currentColor 6%, transparent);
-    animation: reveal 240ms 160ms both;
 }
 
-.detail[data-closing="true"] .caption,
-.detail[data-closing="true"] .close {
-    animation: none;
+.detail .caption,
+.detail .close {
     opacity: 0;
-    transition: opacity 120ms ease;
+    transform: translateY(6px);
+    transition: opacity 120ms ease, transform 120ms ease;
 }
 
-@keyframes reveal {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
+.detail[data-ready="true"][data-closing="false"] .caption,
+.detail[data-ready="true"][data-closing="false"] .close {
+    opacity: 1;
+    transform: none;
+    transition-duration: 240ms;
+    transition-delay: 160ms;
 }
 
 @media (max-width: 900px) {
@@ -334,10 +348,6 @@
     .slot[aria-current] .tool {
         cursor: default;
     }
-
-    .tool:active .icon {
-        transform: none;
-    }
 }
 
 @media (max-height: 510px) and (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
@@ -362,6 +372,11 @@
     .page .detail * {
         animation: none !important;
         transition: none !important;
+    }
+
+    .slot:not([data-selected="true"]),
+    .slot:not([data-selected="true"]) .tool,
+    .close:active {
         transform: none !important;
     }
 }
