@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import styles from "../styles.module.css";
 import artifactStyles from "../artifacts.module.css";
@@ -11,11 +10,6 @@ import { useViewerZoom } from "../utils/useViewerZoom";
 import SubstackIcon, { isSubstackUrl } from "../components/SubstackIcon";
 import Chevron from "../components/Chevron";
 import Tooltip from "../components/Tooltip";
-
-const LiquidMetal = dynamic(
-  () => import("@paper-design/shaders-react").then((mod) => mod.LiquidMetal),
-  { ssr: false },
-);
 
 const writingByYear = writing.reduce((groups, article) => {
   const year = article.publishedAt.slice(0, 4);
@@ -422,15 +416,7 @@ function RecognitionMessage({ review, index, reduceMotion }) {
 
 function HomePage() {
   const [hometownTime, setHometownTime] = useState(null);
-  const [isAvatarHovered, setIsAvatarHovered] = useState(false);
-  const [mountShader, setMountShader] = useState(false);
-
-  useEffect(() => {
-    if (!mountShader || isAvatarHovered) return;
-    // Keep the canvas through the 300ms crossfade, then release WebGL.
-    const timeout = setTimeout(() => setMountShader(false), 300);
-    return () => clearTimeout(timeout);
-  }, [mountShader, isAvatarHovered]);
+  const metalRef = useRef(null);
   const [showReviews, setShowReviews] = useState(false);
   const reduceMotion = useReducedMotion();
   const [selectedArtifact, setSelectedArtifact] = useState(null);
@@ -696,6 +682,62 @@ function HomePage() {
   }, [showReviews, reduceMotion]);
 
   useEffect(() => {
+    const layer = metalRef.current;
+    const button = layer.parentElement;
+    let shader;
+    let disposed = false;
+    let started = false;
+    let hovering = false;
+
+    async function prepare() {
+      if (started || disposed) return;
+      started = true;
+      const image = new window.Image();
+      image.src = "/avatar-metal.png";
+      try {
+        const [{ createAvatarMetal }] = await Promise.all([
+          import("../components/AvatarMetal"),
+          image.decode(),
+        ]);
+        if (disposed) return;
+        shader = createAvatarMetal(layer, image);
+        if (hovering) shader.setSpeed(0.6);
+      } catch {
+        // Keep the photo visible if WebGL or the texture is unavailable.
+        layer.replaceChildren();
+      }
+    }
+
+    function enter(event) {
+      if (event.pointerType === "touch") return;
+      hovering = true;
+      prepare();
+      shader?.setSpeed(0.6);
+    }
+    function leave() {
+      hovering = false;
+      shader?.setSpeed(0);
+    }
+
+    button.addEventListener("pointerenter", enter);
+    button.addEventListener("pointerleave", leave);
+    let idle;
+    if (window.matchMedia("(any-hover: hover)").matches) {
+      idle = window.requestIdleCallback
+        ? window.requestIdleCallback(prepare)
+        : window.setTimeout(prepare, 500);
+    }
+    return () => {
+      disposed = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+      button.removeEventListener("pointerenter", enter);
+      button.removeEventListener("pointerleave", leave);
+      shader?.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
     // Allow normal page scrolling.
     document.body.classList.add("loaded");
   }, []);
@@ -764,12 +806,6 @@ function HomePage() {
             className={styles.avatar}
             aria-label="Refresh home page"
             onClick={() => window.location.reload()}
-            onPointerEnter={(event) => {
-              if (event.pointerType === "touch") return;
-              setMountShader(true);
-              setIsAvatarHovered(true);
-            }}
-            onPointerLeave={() => setIsAvatarHovered(false)}
           >
             <Image
               src="/avatar.webp"
@@ -778,28 +814,7 @@ function HomePage() {
               height={60}
               priority
             />
-            <div
-              className={`${styles.avatarShader} ${isAvatarHovered ? styles.avatarShaderVisible : ""}`}
-            >
-              {mountShader && (
-                <LiquidMetal
-                  style={{ width: "100%", height: "100%", borderRadius: "50%" }}
-                  image="/safari-pinned-tab.svg"
-                  colorBack="#E1E1E1"
-                  colorTint="#00C2FF"
-                  repetition={4}
-                  softness={2}
-                  shiftRed={0}
-                  shiftBlue={0}
-                  distortion={2}
-                  contour={0.3}
-                  angle={120}
-                  speed={0.6}
-                  scale={0.9}
-                  fit="contain"
-                />
-              )}
-            </div>
+            <div ref={metalRef} className={styles.avatarShader} aria-hidden="true" />
           </button>
         </div>
         <h1 className={styles.name}>Danny Ohana</h1>

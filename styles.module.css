@@ -343,7 +343,7 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-.avatar:has(.avatarShaderVisible canvas) img {
+.avatar:hover:has(.avatarShader[data-paper-shader]) img {
     opacity: 0;
 }
 
@@ -380,7 +380,7 @@
     pointer-events: none;
 }
 
-.avatarShaderVisible:has(canvas) {
+.avatar:hover .avatarShader[data-paper-shader] {
     opacity: 1;
 }
 
