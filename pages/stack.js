@@ -308,7 +308,9 @@ export default function StackPage() {
                 aria-describedby={mobile ? `description-${index}` : undefined}
                 onClick={(event) => select(item, event.currentTarget)}
               >
-                <Icon item={item} />
+                <span className={styles.surface}>
+                  <Icon item={item} />
+                </span>
               </button>
               <div className={styles.mobileCaption} aria-hidden="true">
                 <h2>{item.name}</h2>
