@@ -213,7 +213,8 @@
     animation: reveal 290ms 235ms both;
 }
 
-.caption h2 {
+.caption h2,
+.mobileCaption h2 {
     margin: 0;
     font-size: var(--fs-24);
     line-height: var(--lh-h2);
@@ -221,7 +222,8 @@
     letter-spacing: var(--tr-h2);
 }
 
-.caption p {
+.caption p,
+.mobileCaption p {
     margin: 8px 0 0;
     font-size: var(--fs-16);
     line-height: var(--lh-body-lg);
@@ -260,18 +262,84 @@
     }
 }
 
+.mobileCaption {
+    display: none;
+}
+
 @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
     .grid {
+        --size: clamp(104px, min(38vw, 19svh), 168px);
+        --step: max(38svh, calc(var(--size) / 2 + 14rem));
         flex-flow: column nowrap;
         justify-content: flex-start;
         align-items: center;
-        --size: 72px;
-        gap: 40px;
-        padding: 48px 0 max(48px, env(safe-area-inset-bottom));
+        gap: 0;
+        padding: 0;
+        scroll-snap-type: y mandatory;
+    }
+
+    .grid::before,
+    .grid::after {
+        content: "";
+        flex: 0 0 max(0px, calc((100% - var(--step)) / 2));
     }
 
     .slot {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex: 0 0 var(--step);
+        width: 100%;
+        height: var(--step);
+        scroll-snap-align: center;
+    }
+
+    .tool {
         width: var(--size);
+        height: var(--size);
+        cursor: pointer;
+        opacity: calc(.4 + .6 * var(--proximity, 0));
+        transform: scale(calc(.44 + .56 * var(--proximity, 0)));
+        transition: none;
+    }
+
+    .mobileCaption {
+        display: block;
+        position: absolute;
+        top: calc(50% + var(--size) / 2 + 24px);
+        width: min(390px, 100% - 48px);
+        text-align: center;
+        opacity: clamp(0, (var(--proximity, 0) - .16) * 1.6, 1);
+        pointer-events: none;
+    }
+
+    .slot:first-child:not([aria-current]):not(:has(~ [aria-current])) {
+        --proximity: 1;
+    }
+
+    .slot[aria-current] .tool {
+        cursor: default;
+    }
+
+    .tool:active .icon {
+        transform: none;
+    }
+}
+
+@media (max-height: 510px) and (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+    .grid {
+        --step: 100%;
+        --size: min(24svh, 104px);
+    }
+
+    .tool {
+        position: relative;
+        top: -15svh;
+    }
+
+    .mobileCaption {
+        top: calc(50% - 15svh + var(--size) / 2 + 14px);
+        width: min(480px, 100% - 48px);
     }
 }
 

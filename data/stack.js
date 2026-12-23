@@ -18,27 +18,15 @@ export const stack = [
     appIcon: "/stack-app-icons/figma.svg",
   },
   {
-    name: "Figma Slides",
-    description: "The most fluid slide deck software",
-    platforms: "macOS",
-    appIcon: "/stack-app-icons/figma-slides.svg",
-  },
-  {
-    name: "Dia",
-    description: "My favorite browser on desktop",
-    platforms: "macOS",
-    appIcon: "/stack-app-icons/diabrowser.webp",
-  },
-  {
     name: "Safari",
-    description: "My favorite browser on mobile",
-    platforms: "iOS",
+    description: "My go-to browser on mobile and desktop.",
+    platforms: "macOS, iOS",
     appIcon: "/stack-app-icons/safari.svg",
   },
   {
-    name: "iPhone 15 Pro",
-    device: "phone",
-    description: "I'll probably upgrade once the foldable iPhone gets released",
+    name: "iPhone Duo",
+    device: "duo",
+    description: "I finally got my foldable iPhone.",
     platforms: "Physical",
   },
   {
@@ -50,7 +38,7 @@ export const stack = [
   {
     name: "Zed",
     description:
-      "Started using this as my code editor of choice at the end of 2025. I like its speed, simplicity, and Claude Code integration.",
+      "Started using this as my code editor of choice at the end of 2025. I like its speed and simplicity.",
     platforms: "macOS",
     appIcon: "/stack-app-icons/zedindustries.svg",
   },
@@ -80,16 +68,21 @@ export const stack = [
   },
   {
     name: "Claude",
-    description:
-      "My latest AI assistant of choice. Though it seems to change like once a fiscal quarter.",
+    description: "I use it for work.",
     platforms: "macOS, iOS",
     appIcon: "/stack-app-icons/claude.svg",
   },
   {
-    name: "Claude Code",
-    description: "The best coding agent for now. We'll see if it changes.",
+    name: "ChatGPT",
+    description: "I use it for personal projects and everyday life.",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/claudecode.svg",
+    appIcon: "/stack-app-icons/chatgpt.webp",
+  },
+  {
+    name: "Muse from Meta",
+    description: "I use it for everyday life.",
+    platforms: "macOS, iOS",
+    appIcon: "/stack-app-icons/muse-from-meta.webp",
   },
   {
     name: "Letterboxd",
@@ -177,12 +170,6 @@ export const stack = [
     description: "My personal stock trading platform.",
     platforms: "macOS, iOS",
     appIcon: "/stack-app-icons/robinhood.svg",
-  },
-  {
-    name: "Fidelity",
-    description: "My retirement accounts platform.",
-    platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/fidelity.webp",
   },
   {
     name: "Beast Blender",

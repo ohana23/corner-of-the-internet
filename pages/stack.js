@@ -42,11 +42,24 @@ function DeviceIcon({ device }) {
           />
         </>
       )}
-      {device === "phone" && (
-        <path
-          fillRule="evenodd"
-          d="M10 1h8q4 0 4 4v18q0 4-4 4h-8q-4 0-4-4V5q0-4 4-4Zm2 2a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2Zm-1 20a.7.7 0 0 0 0 1.4h6a.7.7 0 0 0 0-1.4Z"
-        />
+      {device === "duo" && (
+        <>
+          <rect x="1" y="3" width="26" height="22" rx="4" />
+          <path
+            d="M13.5 3h1v22h-1z"
+            fill="var(--background-color)"
+            opacity=".55"
+          />
+          <circle cx="23.5" cy="6.5" r="1" fill="var(--background-color)" />
+          <rect
+            x="10"
+            y="22"
+            width="8"
+            height="1"
+            rx=".5"
+            fill="var(--background-color)"
+          />
+        </>
       )}
       {device === "blender" && (
         <path
@@ -68,6 +81,75 @@ function Icon({ item }) {
       )}
     </span>
   );
+}
+
+const phoneLayout =
+  "(max-width: 700px), (pointer: coarse) and (max-height: 500px)";
+
+// The spacers center the first and last rows, so one row of travel always
+// advances one tool. Only update nearby icons, without rendering on scroll.
+function useScrollFocus(grid, setSelection) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia(phoneLayout);
+    function changeLayout() {
+      setMobile(query.matches);
+      if (query.matches) setSelection(null);
+    }
+    changeLayout();
+    query.addEventListener("change", changeLayout);
+    return () => query.removeEventListener("change", changeLayout);
+  }, [setSelection]);
+
+  useEffect(() => {
+    if (!mobile) return;
+    const list = grid.current;
+    const rows = list.children;
+    let frame;
+    let step;
+    let previous = 0;
+
+    function update() {
+      frame = null;
+      if (!step) return;
+      const position = Math.max(
+        0,
+        Math.min(rows.length - 1, list.scrollTop / step),
+      );
+      const current = Math.round(position);
+      if (previous !== current) {
+        rows[previous].removeAttribute("aria-current");
+        rows[previous].style.removeProperty("--proximity");
+        previous = current;
+      }
+      rows[current].setAttribute("aria-current", "true");
+      rows[current].style.setProperty(
+        "--proximity",
+        1 - 2 * Math.abs(position - current),
+      );
+    }
+
+    function scroll() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function measure() {
+      step = rows[0].getBoundingClientRect().height;
+      update();
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(rows[0]);
+    measure();
+    list.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      list.removeEventListener("scroll", scroll);
+      rows[previous].removeAttribute("aria-current");
+      rows[previous].style.removeProperty("--proximity");
+    };
+  }, [grid, mobile]);
+
+  return mobile;
 }
 
 // Measure the stationary slots once. Only the artwork inside each slot moves.
@@ -141,7 +223,6 @@ function useMagnet(grid, active) {
 function scatter(grid, origin) {
   const { width, height } = grid.getBoundingClientRect();
   const center = origin.getBoundingClientRect();
-  const singleColumn = getComputedStyle(grid).flexDirection === "column";
   // Bias the burst toward the chosen tool while keeping the center clear.
   const burstX = width / 2 + (center.left + center.width / 2 - width / 2) * 0.3;
   const burstY =
@@ -153,9 +234,7 @@ function scatter(grid, origin) {
     if (slot.contains(origin) || rect.bottom < 0 || rect.top > height) return;
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    // Fan a single column out sideways so the icons never stack up.
-    const tilt = singleColumn ? Math.sin(i * 2.4) * 0.65 : 0;
-    const angle = Math.atan2(y - burstY, x - burstX) + tilt;
+    const angle = Math.atan2(y - burstY, x - burstX);
     const vx = Math.cos(angle);
     const vy = Math.sin(angle);
     const distance = Math.min(
@@ -274,7 +353,8 @@ function ToolDetail({ selection, onReturn, onClose }) {
 export default function StackPage() {
   const grid = useRef(null);
   const [selection, setSelection] = useState(null);
-  useMagnet(grid, !!selection);
+  const mobile = useScrollFocus(grid, setSelection);
+  useMagnet(grid, mobile || !!selection);
 
   useEffect(() => {
     document.body.classList.add("loaded", "stack-page");
@@ -282,6 +362,13 @@ export default function StackPage() {
   }, []);
 
   function select(item, origin) {
+    if (mobile) {
+      origin.parentElement.scrollIntoView({
+        block: "center",
+        behavior: reducedMotion() ? "instant" : "smooth",
+      });
+      return;
+    }
     origin.focus({ preventScroll: true });
     if (!reducedMotion()) scatter(grid.current, origin);
     setSelection({ item, origin, start: origin.getBoundingClientRect() });
@@ -310,7 +397,7 @@ export default function StackPage() {
           data-scattered={!!selection && !selection.closing}
           aria-label="Tools"
         >
-          {tools.map((item) => (
+          {tools.map((item, index) => (
             <li
               className={styles.slot}
               key={item.name}
@@ -320,11 +407,16 @@ export default function StackPage() {
                 className={styles.tool}
                 type="button"
                 aria-label={item.name}
-                aria-haspopup="dialog"
+                aria-haspopup={mobile ? undefined : "dialog"}
+                aria-describedby={mobile ? `description-${index}` : undefined}
                 onClick={(event) => select(item, event.currentTarget)}
               >
                 <Icon item={item} />
               </button>
+              <div className={styles.mobileCaption} aria-hidden="true">
+                <h2>{item.name}</h2>
+                <p id={`description-${index}`}>{item.description}</p>
+              </div>
             </li>
           ))}
         </ul>
