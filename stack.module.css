@@ -364,8 +364,14 @@
 
 .shade {
     z-index: 1;
-    color: rgba(0,0,0,.62);
-    background: radial-gradient(ellipse 66% 61% at 50% 70%, currentColor, transparent);
+    /* Keep the caption inside the solid center as the lights move. */
+    color: rgba(0,0,0,.64);
+    background: currentColor;
+    --fade: radial-gradient(ellipse max(60vw, 610px) max(61%, 270px) at 50% 70%,
+        black 40%, rgba(0,0,0,.95) 48%, rgba(0,0,0,.76) 59%,
+        rgba(0,0,0,.24) 81%, rgba(0,0,0,.05) 92%, transparent);
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
 }
 
 .page[data-light="true"] .ambient::after {
@@ -376,16 +382,32 @@
     color: rgba(255,255,255,var(--white));
 }
 
-.page[data-light="true"] :is(.mobileCaption, .mobileCaption p) {
-    color: #19191d;
+/* Screen can only brighten the pale ink. Multiply can only darken
+   the graphite ink. The base colors also work without blending. */
+.mobileCaption {
+    --ink: white;
+    --tint: var(--accent);
+    color: var(--ink);
+    mix-blend-mode: screen;
 }
 
-.mobileCaption {
-    color: white;
+.page[data-light="true"] .mobileCaption {
+    --ink: #101015;
+    --tint: var(--deep);
+    mix-blend-mode: multiply;
+}
+
+.mobileCaption h2 {
+    color: color-mix(in srgb, var(--ink) 95%, var(--tint));
 }
 
 .mobileCaption p {
-    color: rgba(255,255,255,.9);
+    color: color-mix(in srgb, var(--ink) 85%, var(--tint));
+}
+
+/* Change contrast with the text when scrolling across light/dark palettes. */
+.page[data-blend="true"] .ambient > .shade {
+    transition: color 160ms ease-out;
 }
 
 .close {
