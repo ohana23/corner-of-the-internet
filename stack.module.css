@@ -127,22 +127,21 @@
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 25%;
+    border-radius: 26%;
     cursor: zoom-in;
 }
 
 .tool {
-    /* Keep shadow and blur on one layer during the flight. */
-    --shadow: drop-shadow(0 1px 1px #15182714) drop-shadow(0 3px 4px #1518270d);
-    filter: var(--shadow);
+    box-shadow: var(--avatar-shadow);
     translate: var(--magnet, none);
     transition:
         translate 230ms cubic-bezier(.2,.7,.3,1),
-        filter 175ms ease-out;
+        filter 175ms ease-out,
+        box-shadow 200ms cubic-bezier(.4,0,.2,1);
 }
 
 .grid[data-scattered="true"] .slot:not([data-selected="true"]) .tool {
-    filter: var(--shadow) blur(var(--blur, 0px));
+    filter: blur(var(--blur, 0px));
     transition:
         translate 230ms cubic-bezier(.2,.7,.3,1),
         filter 185ms ease-in;
@@ -166,11 +165,27 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(#ffffff30, #1215260d 40%, #12152614);
-    -webkit-mask: linear-gradient(black, black), var(--squircle) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(black, black), var(--squircle) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
-    mask-composite: exclude;
+    border-radius: 26%;
+    box-shadow: var(--avatar-highlight);
+    transition: box-shadow 200ms cubic-bezier(.4,0,.2,1);
+}
+
+@media (hover: hover) {
+    .tool:hover {
+        box-shadow: var(--avatar-shadow-hover);
+    }
+
+    .tool:hover .icon::after {
+        box-shadow: var(--avatar-highlight-hover);
+    }
+}
+
+.tool:active {
+    box-shadow: var(--avatar-shadow-active);
+}
+
+.tool:active .icon::after {
+    box-shadow: var(--avatar-highlight-active);
 }
 
 .icon img {
