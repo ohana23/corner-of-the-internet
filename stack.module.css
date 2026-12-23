@@ -436,7 +436,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    transition: color 620ms ease;
+    transition: color 620ms ease, background-position 620ms ease;
 }
 
 .ambient {
@@ -454,12 +454,12 @@
 .ambient::before {
     content: "";
     color: var(--bloom);
-    background: radial-gradient(ellipse 85% 90% at 10% 2%, currentColor, transparent);
+    background: radial-gradient(ellipse 62% 69% at 25% 24%, currentColor, transparent) var(--light-x) var(--light-y) / 140% 135% no-repeat;
 }
 
 .ambient > div {
     color: var(--accent);
-    background: radial-gradient(ellipse 65% 86% at 96% 20%, currentColor, transparent);
+    background: radial-gradient(ellipse 52% 64% at 80% 32%, currentColor, transparent) var(--light-y) var(--light-x) / 130% 140% no-repeat;
 }
 
 .ambient::after {
@@ -467,7 +467,7 @@
     color: var(--edge);
     background:
         radial-gradient(ellipse 60% 55% at 50% 72%, rgba(0,0,0,.32), transparent),
-        radial-gradient(ellipse 75% 55% at 12% 108%, currentColor, transparent);
+        radial-gradient(ellipse 46% 55% at 50% 108%, currentColor, transparent) var(--light-x) bottom / 175% 100% no-repeat;
 }
 
 .detail[open],
@@ -498,11 +498,11 @@
     }
 
     .ambient::before {
-        animation: bloomDrift 34s ease-in-out -7s infinite paused;
+        animation: bloomDrift 28s ease-in-out -7s infinite paused;
     }
 
     .ambient > div {
-        animation: accentDrift 43s ease-in-out -24s infinite paused;
+        animation: accentDrift 36s ease-in-out -24s infinite paused;
     }
 
     .ambient[data-visible="true"]::before,

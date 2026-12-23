@@ -29,30 +29,64 @@ function palette(image) {
       : max === g ? 2 + (b - r) / range : 4 + (r - g) / range;
     bins[Math.round((hue + 6) * 4) % 24] += range;
   }
-  const hues = [];
   const peak = Math.max(...bins);
-  while (hues.length < 3) {
-    const weight = Math.max(...bins);
-    if (weight < Math.max(900, peak * 0.075)) break;
-    const index = bins.indexOf(weight);
-    hues.push(index * 15);
-    for (let j = -2; j <= 2; j++) bins[(index + j + 24) % 24] = 0;
-  }
+  const hues = peak < 900 ? [] : [bins.indexOf(peak) * 15];
   palettes.set(image, hues);
   return hues;
 }
 
+// Deep shade, sampled-color tint, accent, edge and light placement.
+// Keep the neutral tones and secondary colors that hue grouping loses.
+const washes = {
+  anker: "032d46 00b8ec 4ae9de 006ec4 12 24",
+  bmw: "111926 267cd5 aebdce 183775 80 4",
+  applecalendar: "51242d ff5547 ffc0a5 b32145 24 86",
+  cashapp: "003b23 00d64c 79f791 009861 62 75",
+  chatgpt: "242a2b a4b7b0 e1e2dc 586967 18 53",
+  claude: "522921 df7956 f7ab79 ac493a 86 27",
+  "cleanshot-x": "23204a 4287fc ff995b 6851ce 42 82",
+  "copilot-money": "132652 217bff a9d6ff 4249d1 8 5",
+  figma: "271739 ff6350 29bfff 10c590 15 38",
+  gifski: "35103e e32fb5 ff533a e8a12c 92 69",
+  github: "10131c 414554 9894bd 303749 37 16",
+  goodreads: "38241e 76503a dec79b 94704d 0 92",
+  "google-calendar": "132c55 3983fc f9bb25 12ac69 70 56",
+  duo: "232224 84838b d9c9bb 504e5a 96 8",
+  itsycal: "253455 91aeff f4e6cb 4d6389 38 7",
+  letterboxd: "102633 ff8400 35bdfa 00bc65 95 96",
+  loom: "181345 6058ff a353ff 2848cf 16 20",
+  midjourney: "14202c 708398 c1d2dc 355575 56 100",
+  mobbin: "090909 343434 979797 222222 100 42",
+  "muse-from-meta": "192344 347bff ce69f8 19bfd7 35 44",
+  mymind: "532032 eb5725 f09c47 c44467 55 98",
+  notes: "493118 ffca33 ffe692 d68520 37 0",
+  passwords: "152b42 429fdc 40c990 e7a32c 94 19",
+  raycast: "25151f ff4052 7a2636 bc2146 76 10",
+  reminders: "42243b f54b42 419ffa ffad26 5 71",
+  robinhood: "263405 c9fe00 7ac325 a2a902 22 6",
+  safari: "062658 0084ff 40e2ff ec4144 88 81",
+  spotify: "061e17 1ed760 087960 0e5830 5 24",
+  strava: "561900 fc4c02 ff8024 d42b05 88 16",
+  substack: "512a16 ff6719 ffc166 c66118 12 80",
+  trek: "390817 d20d2a ff5555 8c0014 42 65",
+  xcode: "0c2753 278bd8 99ecff 1254b5 61 15",
+  youtube: "45051e ff0033 ff6569 cf0044 6 46",
+};
+
 function tint(row) {
   const page = row.closest("main");
   const image = row.querySelector("img");
-  const hues = image ? palette(image) : [];
-  // Monochrome artwork gets a graphite and silver wash.
-  const [base = 218, accent = base + 23, edge = base - 19] = hues;
-  const color = (h, s, l) => `hsl(${h} ${hues.length ? s : 9}% ${l}%)`;
-  page.style.setProperty("--deep", color(base, 62, 15));
-  page.style.setProperty("--bloom", color(base, 86, 56));
-  page.style.setProperty("--accent", color(accent, 82, 62));
-  page.style.setProperty("--edge", color(edge, 78, 44));
+  const key = image ? image.src.split("/").pop().split(".")[0] : "duo";
+  const [deep, bloom, accent, edge, x, y] = (washes[key] || washes.duo).split(" ");
+  const [hue] = image ? palette(image) : [];
+  const light = hue === undefined ? `#${bloom}`
+    : `color-mix(in srgb, #${bloom} 68%, hsl(${hue} 89% 55%))`;
+  page.style.setProperty("--deep", `#${deep}`);
+  page.style.setProperty("--bloom", light);
+  page.style.setProperty("--accent", `#${accent}`);
+  page.style.setProperty("--edge", `#${edge}`);
+  page.style.setProperty("--light-x", x + "%");
+  page.style.setProperty("--light-y", y + "%");
 }
 
 function Icon({ item }) {
