@@ -212,7 +212,12 @@ function ToolDetail({ selection, setSelection }) {
         event.preventDefault();
         if (!closing) toggle();
       }}
-      onClick={toggle}
+      onClick={(event) => {
+        // WebKit restores :focus-visible even after a mouse dismissal.
+        if (event.detail && !closing) origin.dataset.pointerReturn = "true";
+        else delete origin.dataset.pointerReturn;
+        toggle();
+      }}
     >
       <button
         type="button"
@@ -306,6 +311,8 @@ export default function StackPage() {
                 aria-label={item.name}
                 aria-haspopup={mobile ? undefined : "dialog"}
                 aria-describedby={mobile ? `description-${index}` : undefined}
+                onBlur={(event) => delete event.currentTarget.dataset.pointerReturn}
+                onKeyDown={(event) => delete event.currentTarget.dataset.pointerReturn}
                 onClick={(event) => select(item, event.currentTarget)}
               >
                 <span className={styles.surface}>

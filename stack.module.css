@@ -142,10 +142,19 @@
     height: 100%;
     border-radius: inherit;
     pointer-events: none;
-    box-shadow: var(--avatar-depth);
-    transition:
-        transform 200ms cubic-bezier(.34,1.56,.64,1),
-        box-shadow 200ms cubic-bezier(.4,0,.2,1);
+    position: relative;
+    transition: transform 200ms cubic-bezier(.34,1.56,.64,1);
+}
+
+/* Extend the shadow under the mask so WebKit cannot expose a seam
+   between the rounded shadow cutout and the squircle. */
+.surface::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: inherit;
+    box-shadow: 0 1px 1px 3px rgba(24,24,24,.1), 0 4px 10px 3px rgba(24,24,24,.12);
+    transition: box-shadow 200ms cubic-bezier(.4,0,.2,1);
 }
 
 .grid[data-scattered="true"] .slot:not([data-selected="true"]) .tool {
@@ -171,14 +180,22 @@
     .tool:hover .surface,
     .page:has(.hero:hover) .slot[data-selected="true"] .surface {
         transform: translateY(-1px) scale(1.04);
-        box-shadow: var(--avatar-depth-hover);
+    }
+
+    .tool:hover .surface::before,
+    .page:has(.hero:hover) .slot[data-selected="true"] .surface::before {
+        box-shadow: 0 2px 2px 3px rgba(24,24,24,.12), 0 8px 18px 3px rgba(24,24,24,.16);
     }
 }
 
 .tool:active .surface,
 .page:has(.hero:active) .slot[data-selected="true"] .surface {
     transform: translateY(1px) scale(.98);
-    box-shadow: var(--avatar-depth-active);
+}
+
+.tool:active .surface::before,
+.page:has(.hero:active) .slot[data-selected="true"] .surface::before {
+    box-shadow: 0 1px 1px 3px rgba(24,24,24,.1);
 }
 
 .icon img {
@@ -217,6 +234,10 @@
     width: 74%;
     height: 74%;
     color: #303135;
+}
+
+.tool[data-pointer-return]:focus {
+    outline: none;
 }
 
 .tool:focus-visible,
