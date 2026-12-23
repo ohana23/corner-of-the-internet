@@ -414,6 +414,26 @@ function RecognitionMessage({ review, index, reduceMotion }) {
   );
 }
 
+function LinkOrnament({ className, src }) {
+  return (
+    <div className={`${styles.linkOrnament} ${className}`}>
+      <div className={styles.ornamentFloat}>
+        {[styles.ornamentImage, styles.ornamentShimmer].map((layer) => (
+          <picture key={layer}>
+            <source media="(min-width: 901px) and (any-hover: hover)" srcSet={src} />
+            <img
+              className={layer}
+              src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+              alt=""
+              decoding="async"
+            />
+          </picture>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function HomePage() {
   const [hometownTime, setHometownTime] = useState(null);
   const metalRef = useRef(null);
@@ -754,50 +774,9 @@ function HomePage() {
   return (
     <div className={styles.container} data-home>
       <div className={styles.linkOrnaments} aria-hidden="true">
-        <div
-          className={`${styles.linkOrnament} ${styles.jewelBallsOrnament}`}
-        >
-          <div className={styles.ornamentFloat}>
-            <img
-              className={styles.ornamentImage}
-              src="/balls-jewels.png"
-              alt=""
-            />
-            <img
-              className={styles.ornamentShimmer}
-              src="/balls-jewels.png"
-              alt=""
-            />
-          </div>
-        </div>
-        <div className={`${styles.linkOrnament} ${styles.hammerOrnament}`}>
-          <div className={styles.ornamentFloat}>
-            <img
-              className={styles.ornamentImage}
-              src="/hammer-jewel.png"
-              alt=""
-            />
-            <img
-              className={styles.ornamentShimmer}
-              src="/hammer-jewel.png"
-              alt=""
-            />
-          </div>
-        </div>
-        <div className={`${styles.linkOrnament} ${styles.geicoOrnament}`}>
-          <div className={styles.ornamentFloat}>
-            <img
-              className={styles.ornamentImage}
-              src="/geico-jewel.png"
-              alt=""
-            />
-            <img
-              className={styles.ornamentShimmer}
-              src="/geico-jewel.png"
-              alt=""
-            />
-          </div>
-        </div>
+        <LinkOrnament className={styles.jewelBallsOrnament} src="/balls-jewels.webp" />
+        <LinkOrnament className={styles.hammerOrnament} src="/hammer-jewel.webp" />
+        <LinkOrnament className={styles.geicoOrnament} src="/geico-jewel.webp" />
       </div>
       <div className={styles.textContainer}>
         <div className={styles.avatarContainer}>
