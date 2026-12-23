@@ -42,7 +42,7 @@ export const stack = [
   },
   {
     name: "iPhone 15 Pro",
-    logo: "https://cdn.simpleicons.org/apple",
+    device: "phone",
     description: "I'll probably upgrade once the foldable iPhone gets released",
     platforms: "Physical",
   },
@@ -165,13 +165,13 @@ export const stack = [
   },
   {
     name: "Airpods Pro 3",
-    logo: "https://cdn.simpleicons.org/apple",
+    device: "airpods",
     description: "The best earbuds.",
     platforms: "Physical",
   },
   {
     name: "Apple Watch Series 10",
-    logo: "https://cdn.simpleicons.org/apple",
+    device: "watch",
     description: "My fitness tracker.",
     platforms: "Physical",
   },
@@ -205,10 +205,10 @@ export const stack = [
   },
   {
     name: "Beast Blender",
+    device: "blender",
     description:
       "A nice upgrade from a NutriBullet. I wish the cups were easier to clean, but everything about this screams high-quality industrial design.",
     platforms: "Physical",
-    appIcon: "/stack-app-icons/beast.webp",
   },
   {
     name: "Gifski",

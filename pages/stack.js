@@ -4,6 +4,56 @@ import stackStyles from "../stack.module.css";
 import ProfileHomeButton from "../components/ProfileHomeButton";
 import { stack } from "../data/stack";
 
+function DeviceIcon({ device }) {
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" fill="currentColor">
+      {device === "airpods" &&
+        [false, true].map((mirror) => (
+          <g
+            key={String(mirror)}
+            transform={mirror ? "translate(28 0) scale(-1 1)" : undefined}
+          >
+            <path d="M2 8a5 5 0 0 1 5-5q3 0 4 3h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-2q-1 2-2.8 2L6 23a1.8 1.8 0 0 1-3.6-.5l1.3-10.7A5 5 0 0 1 2 8Z" />
+            <rect
+              x="4"
+              y="6"
+              width="2"
+              height="4"
+              rx="1"
+              fill="var(--background-color)"
+            />
+          </g>
+        ))}
+      {device === "watch" && (
+        <>
+          <path d="M9 1h10l1 5H8zm-1 21h12l-1 5H9z" />
+          <rect x="5" y="4.5" width="18" height="19" rx="5" />
+          <rect x="23" y="9" width="1.6" height="4" rx=".8" />
+          <path
+            d="M14 8v6l4 2"
+            fill="none"
+            stroke="var(--background-color)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {device === "phone" && (
+        <path
+          fillRule="evenodd"
+          d="M10 1h8q4 0 4 4v18q0 4-4 4h-8q-4 0-4-4V5q0-4 4-4Zm2 2a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2Zm-1 20a.7.7 0 0 0 0 1.4h6a.7.7 0 0 0 0-1.4Z"
+        />
+      )}
+      {device === "blender" && (
+        <path
+          fillRule="evenodd"
+          d="M7 2q7-2 14 0v2H7zm0 3h14l-2 11H9zm2 12h10l2 7q0 2-2 2H9q-2 0-2-2zm5 3a1.6 1.6 0 1 0 .01 0Z"
+        />
+      )}
+    </svg>
+  );
+}
+
 function StackPage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [platformFilter, setPlatformFilter] = useState(null);
@@ -55,9 +105,7 @@ function StackPage() {
         />
       </Head>
       <main
-        className={`${stackStyles.page} ${
-          isLoaded ? stackStyles.loaded : ""
-        }`}
+        className={`${stackStyles.page} ${isLoaded ? stackStyles.loaded : ""}`}
       >
         <header className={stackStyles.pageHeader}>
           <div className={stackStyles.profileHomeButton}>
@@ -109,25 +157,19 @@ function StackPage() {
                       </svg>
                     </button>
                     {filterOpen && (
-                      <div
-                        className={stackStyles.platformDropdown}
-                        role="menu"
-                      >
+                      <div className={stackStyles.platformDropdown} role="menu">
                         {[
                           {
                             label: "macOS",
                             key: "macos",
-                            cls: stackStyles.platformMacOS,
                           },
                           {
                             label: "iOS",
                             key: "ios",
-                            cls: stackStyles.platformIOS,
                           },
                           {
                             label: "Physical",
                             key: "physical",
-                            cls: stackStyles.platformPhysical,
                           },
                         ].map((opt) => (
                           <button
@@ -135,7 +177,7 @@ function StackPage() {
                             key={opt.key}
                             role="menuitemradio"
                             aria-checked={platformFilter === opt.key}
-                            className={`${stackStyles.platformPill} ${opt.cls} ${
+                            className={`${stackStyles.platformPill} ${
                               platformFilter === opt.key
                                 ? stackStyles.platformPillActive
                                 : ""
@@ -165,36 +207,42 @@ function StackPage() {
                         className={stackStyles.logoSquare}
                         aria-hidden="true"
                       >
-                        <img
-                          src={item.appIcon || item.logo}
-                          alt=""
-                          className={stackStyles.logoImage}
-                          loading="lazy"
-                          onError={(e) => {
-                            const img = e.currentTarget;
-                            const currentSrc = img.getAttribute("src");
-                            const fallbackChain = [
-                              item.appIcon,
-                              item.logo,
-                              item.logoFallback,
-                            ].filter(Boolean);
-                            const currentIndex =
-                              fallbackChain.indexOf(currentSrc);
-                            const nextSrc = fallbackChain[currentIndex + 1];
+                        {item.device ? (
+                          <DeviceIcon device={item.device} />
+                        ) : (
+                          <>
+                            <img
+                              src={item.appIcon || item.logo}
+                              alt=""
+                              className={stackStyles.logoImage}
+                              loading="lazy"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                const currentSrc = img.getAttribute("src");
+                                const fallbackChain = [
+                                  item.appIcon,
+                                  item.logo,
+                                  item.logoFallback,
+                                ].filter(Boolean);
+                                const currentIndex =
+                                  fallbackChain.indexOf(currentSrc);
+                                const nextSrc = fallbackChain[currentIndex + 1];
 
-                            if (nextSrc) {
-                              img.src = nextSrc;
-                              return;
-                            }
-                            img.style.display = "none";
-                            const fallback = img.nextElementSibling;
-                            if (fallback)
-                              fallback.style.display = "inline-flex";
-                          }}
-                        />
-                        <span className={stackStyles.logoFallback}>
-                          {item.name.charAt(0).toUpperCase()}
-                        </span>
+                                if (nextSrc) {
+                                  img.src = nextSrc;
+                                  return;
+                                }
+                                img.style.display = "none";
+                                const fallback = img.nextElementSibling;
+                                if (fallback)
+                                  fallback.style.display = "inline-flex";
+                              }}
+                            />
+                            <span className={stackStyles.logoFallback}>
+                              {item.name.charAt(0).toUpperCase()}
+                            </span>
+                          </>
+                        )}
                       </span>
                       <span>{item.name}</span>
                     </span>
@@ -202,25 +250,14 @@ function StackPage() {
                   <td>{item.description}</td>
                   <td>
                     <span className={stackStyles.platformPills}>
-                      {item.platforms.split(", ").map((platform) => {
-                        const key = platform.toLowerCase().replace(/\s/g, "");
-                        const pillClass =
-                          key === "macos"
-                            ? stackStyles.platformMacOS
-                            : key === "ios"
-                              ? stackStyles.platformIOS
-                              : key === "physical"
-                                ? stackStyles.platformPhysical
-                                : "";
-                        return (
-                          <span
-                            key={platform}
-                            className={`${stackStyles.platformPill} ${pillClass}`}
-                          >
-                            {platform}
-                          </span>
-                        );
-                      })}
+                      {item.platforms.split(", ").map((platform) => (
+                        <span
+                          key={platform}
+                          className={stackStyles.platformPill}
+                        >
+                          {platform}
+                        </span>
+                      ))}
                     </span>
                   </td>
                 </tr>
