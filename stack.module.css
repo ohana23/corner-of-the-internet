@@ -436,19 +436,32 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    transition: color 620ms ease, background-position 620ms ease;
 }
 
 .ambient {
     z-index: -1;
     background: var(--deep);
     opacity: 0;
-    transition: opacity 340ms ease, background-color 620ms ease;
+    transition: opacity 340ms ease;
 }
 
 .ambient[data-visible="true"] {
     opacity: 1;
-    transition-duration: 480ms, 620ms;
+    transition-duration: 480ms;
+}
+
+/* Desktop opens with the new palette already in place. Only scrolling
+   blends between palettes while the backdrop stays visible. */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+    .ambient[data-visible="true"] {
+        transition: opacity 480ms ease, background-color 620ms ease;
+    }
+
+    .ambient::before,
+    .ambient::after,
+    .ambient > div {
+        transition: color 620ms ease, background-position 620ms ease;
+    }
 }
 
 .ambient::before {
