@@ -248,11 +248,13 @@
     width: 100%;
     height: var(--step);
     scroll-snap-align: center;
+    --offset: calc(-1 * var(--lift, 0px) * var(--proximity, 0));
 }
 
 .page[data-list="true"] .tool {
     width: var(--size);
     height: var(--size);
+    top: var(--offset);
     cursor: pointer;
     opacity: calc(.52 + .48 * var(--proximity, 0));
     transform: scale(calc(.46 + .54 * var(--proximity, 0)));
@@ -261,7 +263,8 @@
 .page[data-list="true"] .mobileCaption {
     display: block;
     position: absolute;
-    top: calc(50% + var(--size) / 2 + min(2.8svh, 24px));
+    top: calc(50% + var(--size) / 2 + var(--offset));
+    padding-top: min(2.8svh, 24px);
     width: min(420px, 100% - 48px);
     text-align: center;
     opacity: clamp(0, (var(--proximity, 0) - .16) * 1.6, 1);
@@ -284,7 +287,7 @@
 
     .page[data-list="true"] .mobileCaption {
         width: min(580px, 96%);
-        top: calc(50% + var(--size) / 2 + 8px);
+        padding-top: 8px;
     }
 
     .mobileCaption h2 {
@@ -367,7 +370,7 @@
     /* Keep the caption inside the solid center as the lights move. */
     color: rgba(0,0,0,.64);
     background: currentColor;
-    --fade: radial-gradient(ellipse max(60vw, 610px) max(61%, 270px) at 50% 70%,
+    --fade: radial-gradient(ellipse max(60vw, 610px) max(61%, 270px) at 50% 63%,
         black 40%, rgba(0,0,0,.95) 48%, rgba(0,0,0,.76) 59%,
         rgba(0,0,0,.24) 81%, rgba(0,0,0,.05) 92%, transparent);
     -webkit-mask-image: var(--fade);

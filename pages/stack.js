@@ -190,6 +190,12 @@ function useBrowser(grid) {
     const rows = list.children;
     let frame;
     let step;
+    // Include the caption gap and wrapped lines in the centered group.
+    function centerCaption() {
+      const row = rows[current.current];
+      row.style.setProperty("--lift", row.lastElementChild.offsetHeight / 2 + "px");
+    }
+    const captionObserver = browsing ? new ResizeObserver(centerCaption) : null;
     function update() {
       frame = null;
       if (!step) return;
@@ -203,6 +209,9 @@ function useBrowser(grid) {
         current.current = index;
       }
       if (!row.hasAttribute("aria-current")) {
+        captionObserver.disconnect();
+        captionObserver.observe(row.lastElementChild);
+        centerCaption();
         tint(row);
         row.setAttribute("aria-current", "true");
       }
@@ -257,6 +266,7 @@ function useBrowser(grid) {
       delete page.dataset.blend;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      captionObserver.disconnect();
       list.removeEventListener("scroll", scroll);
       rows[current.current].removeAttribute("aria-current");
       rows[current.current].style.removeProperty("--proximity");
