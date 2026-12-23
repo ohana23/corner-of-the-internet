@@ -421,9 +421,16 @@ function RecognitionMessage({ review, index, reduceMotion }) {
 }
 
 function HomePage() {
-  const [isLoaded, setIsLoaded] = useState(false);
   const [hometownTime, setHometownTime] = useState(null);
   const [isAvatarHovered, setIsAvatarHovered] = useState(false);
+  const [mountShader, setMountShader] = useState(false);
+
+  useEffect(() => {
+    if (!mountShader || isAvatarHovered) return;
+    // Keep the canvas through the 300ms crossfade, then release WebGL.
+    const timeout = setTimeout(() => setMountShader(false), 300);
+    return () => clearTimeout(timeout);
+  }, [mountShader, isAvatarHovered]);
   const [showReviews, setShowReviews] = useState(false);
   const reduceMotion = useReducedMotion();
   const [selectedArtifact, setSelectedArtifact] = useState(null);
@@ -689,9 +696,6 @@ function HomePage() {
   }, [showReviews, reduceMotion]);
 
   useEffect(() => {
-    // Trigger animation after component mounts
-    setIsLoaded(true);
-
     // Allow normal page scrolling.
     document.body.classList.add("loaded");
   }, []);
@@ -706,7 +710,7 @@ function HomePage() {
   }, []);
 
   return (
-    <div className={`${styles.container} ${isLoaded ? styles.loaded : ""}`}>
+    <div className={styles.container} data-home>
       <div className={styles.linkOrnaments} aria-hidden="true">
         <div
           className={`${styles.linkOrnament} ${styles.jewelBallsOrnament}`}
@@ -760,8 +764,12 @@ function HomePage() {
             className={styles.avatar}
             aria-label="Refresh home page"
             onClick={() => window.location.reload()}
-            onMouseEnter={() => setIsAvatarHovered(true)}
-            onMouseLeave={() => setIsAvatarHovered(false)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "touch") return;
+              setMountShader(true);
+              setIsAvatarHovered(true);
+            }}
+            onPointerLeave={() => setIsAvatarHovered(false)}
           >
             <Image
               src="/avatar.webp"
@@ -773,22 +781,24 @@ function HomePage() {
             <div
               className={`${styles.avatarShader} ${isAvatarHovered ? styles.avatarShaderVisible : ""}`}
             >
-              <LiquidMetal
-                style={{ width: "100%", height: "100%", borderRadius: "50%" }}
-                image="/safari-pinned-tab.svg"
-                colorBack="#E1E1E1"
-                colorTint="#00C2FF"
-                repetition={4}
-                softness={2}
-                shiftRed={0}
-                shiftBlue={0}
-                distortion={2}
-                contour={0.3}
-                angle={120}
-                speed={0.6}
-                scale={0.9}
-                fit="contain"
-              />
+              {mountShader && (
+                <LiquidMetal
+                  style={{ width: "100%", height: "100%", borderRadius: "50%" }}
+                  image="/safari-pinned-tab.svg"
+                  colorBack="#E1E1E1"
+                  colorTint="#00C2FF"
+                  repetition={4}
+                  softness={2}
+                  shiftRed={0}
+                  shiftBlue={0}
+                  distortion={2}
+                  contour={0.3}
+                  angle={120}
+                  speed={0.6}
+                  scale={0.9}
+                  fit="contain"
+                />
+              )}
             </div>
           </button>
         </div>

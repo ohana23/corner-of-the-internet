@@ -208,67 +208,52 @@
 }
 
 /* Page load reveal animations — staggered blur fade per section */
-.textContainer .avatarContainer,
-.textContainer .name,
-.textContainer .subtitle,
-.textContainer .descriptionText,
-.textContainer .updatedAt,
-.textContainer .navButton,
-.textContainer .reviewsButtonWrapper,
-.textContainer .writingSection,
-.textContainer .workSection,
-.textContainer .hometownTime {
-    opacity: 0;
-}
+@media (prefers-reduced-motion: no-preference) {
+    .textContainer .avatarContainer,
+    .textContainer .name,
+    .textContainer .subtitle,
+    .textContainer .descriptionText,
+    .textContainer .updatedAt,
+    .textContainer .navButton,
+    .textContainer .reviewsButtonWrapper,
+    .textContainer .writingSection,
+    .textContainer .workSection,
+    .textContainer .hometownTime {
+        animation: blurFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
 
-.loaded .textContainer .avatarContainer,
-.loaded .textContainer .name,
-.loaded .textContainer .subtitle,
-.loaded .textContainer .descriptionText,
-.loaded .textContainer .updatedAt,
-.loaded .textContainer .navButton,
-.loaded .textContainer .reviewsButtonWrapper,
-.loaded .textContainer .writingSection,
-.loaded .textContainer .workSection,
-.loaded .textContainer .hometownTime {
-    animation: blurFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
+    .textContainer .name {
+        animation-delay: 120ms;
+    }
 
-.loaded .textContainer .avatarContainer {
-    animation-delay: 400ms;
-}
+    .textContainer .subtitle {
+        animation-delay: 240ms;
+    }
 
-.loaded .textContainer .name {
-    animation-delay: 600ms;
-}
+    .textContainer .descriptionText {
+        animation-delay: 360ms;
+    }
 
-.loaded .textContainer .subtitle {
-    animation-delay: 800ms;
-}
+    .textContainer .updatedAt {
+        animation-delay: 420ms;
+    }
 
-.loaded .textContainer .descriptionText {
-    animation-delay: 1000ms;
-}
+    .textContainer .navButton,
+    .textContainer .reviewsButtonWrapper {
+        animation-delay: 480ms;
+    }
 
-.loaded .textContainer .updatedAt {
-    animation-delay: 1100ms;
-}
+    .textContainer .workSection {
+        animation-delay: 540ms;
+    }
 
-.loaded .textContainer .navButton,
-.loaded .textContainer .reviewsButtonWrapper {
-    animation-delay: 1200ms;
-}
+    .textContainer .writingSection {
+        animation-delay: 600ms;
+    }
 
-.loaded .textContainer .workSection {
-    animation-delay: 1300ms;
-}
-
-.loaded .textContainer .writingSection {
-    animation-delay: 1400ms;
-}
-
-.loaded .textContainer .hometownTime {
-    animation-delay: 1500ms;
+    .textContainer .hometownTime {
+        animation-delay: 660ms;
+    }
 }
 
 @keyframes blurFadeIn {
@@ -358,7 +343,7 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-.avatar:hover img {
+.avatar:has(.avatarShaderVisible canvas) img {
     opacity: 0;
 }
 
@@ -395,7 +380,7 @@
     pointer-events: none;
 }
 
-.avatarShaderVisible {
+.avatarShaderVisible:has(canvas) {
     opacity: 1;
 }
 
