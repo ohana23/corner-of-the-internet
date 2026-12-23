@@ -1,222 +1,273 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Head from "next/head";
-import styles from "../stack.module.css";
+import stackStyles from "../stack.module.css";
 import ProfileHomeButton from "../components/ProfileHomeButton";
 import { stack } from "../data/stack";
-import { AirPods, Watch, Blender, Car } from "../components/tools/Hardware";
-import {
-  Calendar,
-  Assistant,
-  CleanShot,
-  Figma,
-  Raycast,
-  MyMind,
-} from "../components/tools/Software";
 
-const previews = {
-  airpods: AirPods,
-  watch: Watch,
-  bmw: Car,
-  beast: Blender,
-  calendar: Calendar,
-  assistant: Assistant,
-  cleanshot: CleanShot,
-  figma: Figma,
-  raycast: Raycast,
-  mymind: MyMind,
-};
-
-// Keep the illustration in the space between the labels even near a scroll edge.
-function trackPreview(button, scroller) {
-  const position = () => {
-    const bounds = button.getBoundingClientRect();
-    const top = scroller.firstElementChild.getBoundingClientRect().bottom;
-    const bottom = scroller.getBoundingClientRect().bottom;
-    const center = (bounds.top + bounds.bottom) / 2;
-    const margin = Math.min(128, (bottom - top) / 2);
-    const y = Math.max(top + margin, Math.min(center, bottom - margin));
-    button.style.setProperty("--edge", y - center + "px");
-    button.style.setProperty(
-      "--visible",
-      bounds.bottom > top && bounds.top < bottom ? 1 : 0,
-    );
-  };
-  position();
-  scroller.addEventListener("scroll", position, { passive: true });
-  window.addEventListener("resize", position);
-  return () => {
-    scroller.removeEventListener("scroll", position);
-    window.removeEventListener("resize", position);
-  };
-}
-
-function Tool({ item, active, activate, scroller }) {
-  const Preview = previews[item.id];
-  const row = useRef(null);
-  const hoverTimer = useRef(null);
-  const [mounted, setMounted] = useState(false);
-  const cancelHover = () => clearTimeout(hoverTimer.current);
-  useEffect(() => cancelHover, []);
-
-  // Keep the previous piece mounted only during its short exit.
-  useEffect(() => {
-    if (active) {
-      setMounted(true);
-      return;
-    }
-    if (!mounted) return;
-    const timer = setTimeout(() => setMounted(false), 155);
-    return () => clearTimeout(timer);
-  }, [active, mounted]);
-
-  useEffect(() => {
-    if (!active) return;
-    if (window.matchMedia("(min-width: 760px)").matches) {
-      return trackPreview(row.current, scroller.current);
-    }
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const timer = setTimeout(
-      () => {
-        row.current.scrollIntoView({
-          block: "nearest",
-          behavior: reduced ? "instant" : "smooth",
-        });
-      },
-      reduced ? 0 : 320,
-    );
-    return () => clearTimeout(timer);
-  }, [active, scroller]);
-
-  const close = () => {
-    cancelHover();
-    activate((current) => (current === item.id ? null : current));
-  };
-  const hover = (e) => {
-    if (
-      e.pointerType !== "mouse" ||
-      !window.matchMedia("(min-width: 760px)").matches
-    )
-      return;
-    cancelHover();
-    hoverTimer.current = setTimeout(() => activate(item.id), 65);
-  };
-  const follow = (e) => {
-    if (e.pointerType !== "mouse" || !active) return;
-    const bounds = row.current.getBoundingClientRect();
-    const x = (e.clientX - bounds.left) / bounds.width;
-    const y = (e.clientY - bounds.top) / bounds.height;
-    row.current.style.setProperty("--offset-x", (x - 0.5) * 26 + "px");
-    row.current.style.setProperty("--offset-y", (y - 0.5) * 32 + "px");
-  };
+function DeviceIcon({ device }) {
   return (
-    <li>
-      <button
-        type="button"
-        className={styles.row}
-        aria-expanded={active}
-        aria-describedby={active ? item.id + "-preview" : undefined}
-        ref={row}
-        onPointerEnter={hover}
-        onPointerMove={follow}
-        onPointerLeave={(e) => {
-          if (e.pointerType === "mouse" && window.innerWidth >= 760) close();
-        }}
-        onFocus={(e) => {
-          if (e.currentTarget.matches(":focus-visible")) activate(item.id);
-        }}
-        onClick={() => {
-          cancelHover();
-          activate(active ? null : item.id);
-        }}
-      >
-        <span className={styles.name}>{item.name}</span>
-        <span className={styles.description}>{item.description}</span>
-        <span className={styles.slot} aria-hidden="true">
-          <span className={styles.clip}>
-            {(active || mounted) && (
-              <span className={styles.float}>
-                <span className={styles.piece}>
-                  <Preview />
-                </span>
-              </span>
-            )}
-          </span>
-        </span>
-      </button>
-      <span hidden id={item.id + "-preview"}>
-        {item.preview}
-      </span>
-    </li>
+    <svg viewBox="0 0 28 28" width="28" height="28" fill="currentColor">
+      {device === "airpods" &&
+        [false, true].map((mirror) => (
+          <g
+            key={String(mirror)}
+            transform={mirror ? "translate(28 0) scale(-1 1)" : undefined}
+          >
+            <path d="M2 8a5 5 0 0 1 5-5q3 0 4 3h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-2q-1 2-2.8 2L6 23a1.8 1.8 0 0 1-3.6-.5l1.3-10.7A5 5 0 0 1 2 8Z" />
+            <rect
+              x="4"
+              y="6"
+              width="2"
+              height="4"
+              rx="1"
+              fill="var(--background-color)"
+            />
+          </g>
+        ))}
+      {device === "watch" && (
+        <>
+          <path d="M9 1h10l1 5H8zm-1 21h12l-1 5H9z" />
+          <rect x="5" y="4.5" width="18" height="19" rx="5" />
+          <rect x="23" y="9" width="1.6" height="4" rx=".8" />
+          <path
+            d="M14 8v6l4 2"
+            fill="none"
+            stroke="var(--background-color)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {device === "phone" && (
+        <path
+          fillRule="evenodd"
+          d="M10 1h8q4 0 4 4v18q0 4-4 4h-8q-4 0-4-4V5q0-4 4-4Zm2 2a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2Zm-1 20a.7.7 0 0 0 0 1.4h6a.7.7 0 0 0 0-1.4Z"
+        />
+      )}
+      {device === "blender" && (
+        <path
+          fillRule="evenodd"
+          d="M7 2q7-2 14 0v2H7zm0 3h14l-2 11H9zm2 12h10l2 7q0 2-2 2H9q-2 0-2-2zm5 3a1.6 1.6 0 1 0 .01 0Z"
+        />
+      )}
+    </svg>
   );
 }
 
-export default function StackPage() {
+function StackPage() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const scroller = useRef(null);
-  const [current, setCurrent] = useState(null);
+  const [platformFilter, setPlatformFilter] = useState(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef(null);
+  const sortedStack = useMemo(
+    () => [...stack].sort((a, b) => a.name.localeCompare(b.name)),
+    [],
+  );
+  const filteredStack = useMemo(
+    () =>
+      platformFilter
+        ? sortedStack.filter((item) =>
+            item.platforms
+              .split(", ")
+              .some((p) => p.toLowerCase() === platformFilter),
+          )
+        : sortedStack,
+    [sortedStack, platformFilter],
+  );
+
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.body.classList.add("loaded", "stack-page");
+    document.body.classList.add("loaded");
+    document.body.classList.add("stack-page");
     setIsLoaded(true);
+
     return () => document.body.classList.remove("stack-page");
   }, []);
+
   useEffect(() => {
-    const dismiss = (e) => {
-      if (e.key === "Escape") setCurrent(null);
+    if (!filterOpen) return;
+    const handleClick = (e) => {
+      if (filterRef.current && !filterRef.current.contains(e.target)) {
+        setFilterOpen(false);
+      }
     };
-    window.addEventListener("keydown", dismiss);
-    return () => window.removeEventListener("keydown", dismiss);
-  }, []);
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [filterOpen]);
+
   return (
     <>
       <Head>
         <title>Tools I Use — Danny Ohana</title>
         <meta
           name="description"
-          content="The software and hardware Danny Ohana uses."
+          content="The software, hardware, and services Danny Ohana uses."
         />
-        <link rel="preload" as="image" href="/tools/airpods.webp" />
       </Head>
       <main
-        className={styles.page + " " + (isLoaded ? styles.loaded : "")}
-        onPointerDown={(e) => {
-          if (!e.target.closest("button")) setCurrent(null);
-        }}
+        className={`${stackStyles.page} ${isLoaded ? stackStyles.loaded : ""}`}
       >
-        <header className={styles.pageHeader}>
-          <div className={styles.profileHomeButton}>
+        <header className={stackStyles.pageHeader}>
+          <div className={stackStyles.profileHomeButton}>
             <ProfileHomeButton />
           </div>
-          <h1 className={styles.pageTitle}>Tools I Use</h1>
-          <span className={styles.hint}>Tap to preview</span>
+          <h1 className={stackStyles.pageTitle}>Tools I Use</h1>
         </header>
-        <div className={styles.tableWrap} ref={scroller}>
-          <div aria-hidden="true" className={styles.labels}>
-            <span>Name</span>
-            <span>Description</span>
-          </div>
-          {/* Keep the old row open through pointer down. Collapsing on blur can move the next tap target before its click. */}
-          <ul
-            className={styles.list}
-            onBlur={(e) => {
-              if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
-                setCurrent(null);
-            }}
-          >
-            {stack.map((item) => (
-              <Tool
-                key={item.id}
-                item={item}
-                active={current === item.id}
-                activate={setCurrent}
-                scroller={scroller}
-              />
-            ))}
-          </ul>
+
+        <div className={stackStyles.tableWrap}>
+          <table className={stackStyles.table}>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>
+                  <div
+                    ref={filterRef}
+                    className={stackStyles.platformFilterWrap}
+                  >
+                    <button
+                      type="button"
+                      className={stackStyles.platformFilterButton}
+                      onClick={() => setFilterOpen((prev) => !prev)}
+                      aria-expanded={filterOpen}
+                      aria-haspopup="menu"
+                    >
+                      {platformFilter === "macos"
+                        ? "macOS"
+                        : platformFilter === "ios"
+                          ? "iOS"
+                          : platformFilter === "physical"
+                            ? "Physical"
+                            : "Platforms"}
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{
+                          transform: filterOpen ? "rotate(180deg)" : "none",
+                          transition: "transform 0.15s ease",
+                        }}
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                    {filterOpen && (
+                      <div className={stackStyles.platformDropdown} role="menu">
+                        {[
+                          {
+                            label: "macOS",
+                            key: "macos",
+                          },
+                          {
+                            label: "iOS",
+                            key: "ios",
+                          },
+                          {
+                            label: "Physical",
+                            key: "physical",
+                          },
+                        ].map((opt) => (
+                          <button
+                            type="button"
+                            key={opt.key}
+                            role="menuitemradio"
+                            aria-checked={platformFilter === opt.key}
+                            className={`${stackStyles.platformPill} ${
+                              platformFilter === opt.key
+                                ? stackStyles.platformPillActive
+                                : ""
+                            }`}
+                            onClick={() => {
+                              setPlatformFilter((prev) =>
+                                prev === opt.key ? null : opt.key,
+                              );
+                              setFilterOpen(false);
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredStack.map((item, index) => (
+                <tr key={`${item.name}-${index}`}>
+                  <td>
+                    <span className={stackStyles.nameCell}>
+                      <span
+                        className={stackStyles.logoSquare}
+                        aria-hidden="true"
+                      >
+                        {item.device ? (
+                          <DeviceIcon device={item.device} />
+                        ) : (
+                          <>
+                            <img
+                              src={item.appIcon || item.logo}
+                              alt=""
+                              className={stackStyles.logoImage}
+                              loading="lazy"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                const currentSrc = img.getAttribute("src");
+                                const fallbackChain = [
+                                  item.appIcon,
+                                  item.logo,
+                                  item.logoFallback,
+                                ].filter(Boolean);
+                                const currentIndex =
+                                  fallbackChain.indexOf(currentSrc);
+                                const nextSrc = fallbackChain[currentIndex + 1];
+
+                                if (nextSrc) {
+                                  img.src = nextSrc;
+                                  return;
+                                }
+                                img.style.display = "none";
+                                const fallback = img.nextElementSibling;
+                                if (fallback)
+                                  fallback.style.display = "inline-flex";
+                              }}
+                            />
+                            <span className={stackStyles.logoFallback}>
+                              {item.name.charAt(0).toUpperCase()}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                      <span>{item.name}</span>
+                    </span>
+                  </td>
+                  <td>{item.description}</td>
+                  <td>
+                    <span className={stackStyles.platformPills}>
+                      {item.platforms.split(", ").map((platform) => (
+                        <span
+                          key={platform}
+                          className={stackStyles.platformPill}
+                        >
+                          {platform}
+                        </span>
+                      ))}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </main>
     </>
   );
 }
+
+export default StackPage;
