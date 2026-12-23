@@ -183,6 +183,7 @@ function ToolDetail({ selection, onReturn, onClose }) {
   useLayoutEffect(() => {
     const modal = dialog.current;
     modal.showModal();
+    modal.focus({ preventScroll: true });
     const button = hero.current;
     if (!reducedMotion()) {
       button.animate(
