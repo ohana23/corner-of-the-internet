@@ -36,13 +36,6 @@ export const stack = [
     platforms: "Physical",
   },
   {
-    name: "Zed",
-    description:
-      "Started using this as my code editor of choice at the end of 2025. I like its speed and simplicity.",
-    platforms: "macOS",
-    appIcon: "/stack-app-icons/zedindustries.svg",
-  },
-  {
     name: "Xcode",
     description: "A chore to use, but it's the best IDE for iOS development.",
     platforms: "macOS",

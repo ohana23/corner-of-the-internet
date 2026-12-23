@@ -92,7 +92,8 @@
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 23%;
+    border-radius: 25%;
+    filter: drop-shadow(0 1px 1px #15182714) drop-shadow(0 3px 4px #1518270d);
     cursor: zoom-in;
 }
 
@@ -101,15 +102,16 @@
 }
 
 .icon {
+    /* The curves meet the straight edges at zero curvature and the 26% corner arcs tangentially. */
+    --squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 0H57C75.43 0 81.89 0 88.445 4.382A26 26 0 0 1 95.618 11.555C100 18.11 100 24.57 100 43V57C100 75.43 100 81.89 95.618 88.445A26 26 0 0 1 88.445 95.618C81.89 100 75.43 100 57 100H43C24.57 100 18.11 100 11.555 95.618A26 26 0 0 1 4.382 88.445C0 81.89 0 75.43 0 57V43C0 24.57 0 18.11 4.382 11.555A26 26 0 0 1 11.555 4.382C18.11 0 24.57 0 43 0Z'/%3E%3C/svg%3E");
     position: relative;
     display: grid;
     place-items: center;
     width: 100%;
     height: 100%;
-    border-radius: inherit;
-    overflow: hidden;
+    -webkit-mask: var(--squircle) center / 100% 100% no-repeat;
+    mask: var(--squircle) center / 100% 100% no-repeat;
     background: linear-gradient(white, #fafafb);
-    box-shadow: 0 1px 2px #15182714, 0 5px 10px -4px #1518271f;
     pointer-events: none;
     transition: transform 160ms ease;
 }
@@ -118,8 +120,11 @@
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px #1215260d, inset 0 1px 1px #ffffff40;
+    background: linear-gradient(#ffffff30, #1215260d 40%, #12152614);
+    -webkit-mask: linear-gradient(black, black), var(--squircle) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black, black), var(--squircle) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
+    mask-composite: exclude;
 }
 
 .icon img {
@@ -201,10 +206,7 @@
     height: auto;
     aspect-ratio: 1;
     cursor: zoom-out;
-}
-
-.hero .icon {
-    box-shadow: 0 2px 4px #12152614, 0 15px 30px -12px #15182733;
+    filter: drop-shadow(0 2px 2px #12152614) drop-shadow(0 10px 12px #15182714);
 }
 
 .caption {

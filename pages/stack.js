@@ -181,7 +181,7 @@ function useMagnet(grid, active) {
         const dy = pointer.clientY - point.y;
         const distance = Math.hypot(dx, dy);
         if (distance < point.radius) {
-          const pull = 0.36 * (1 - distance / point.radius);
+          const pull = 0.18 * (1 - distance / point.radius);
           point.button.style.transform = `translate(${dx * pull}px, ${dy * pull}px)`;
           point.moved = true;
         } else if (point.moved) {
