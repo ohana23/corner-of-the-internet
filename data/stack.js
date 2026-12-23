@@ -1,5 +1,3 @@
-import App from "next/app";
-
 export const stack = [
   {
     name: "Notes",
@@ -15,17 +13,15 @@ export const stack = [
   },
   {
     name: "Figma",
-    logo: "https://cdn.simpleicons.org/figma",
     description: "Interface design and prototyping",
     platforms: "macOS",
-    appIcon: "/stack-app-icons/figma.png",
+    appIcon: "/stack-app-icons/figma.svg",
   },
   {
     name: "Figma Slides",
-    logo: "https://cdn.simpleicons.org/figma",
     description: "The most fluid slide deck software",
     platforms: "macOS",
-    appIcon: "/stack-app-icons/figma-slides.png",
+    appIcon: "/stack-app-icons/figma-slides.svg",
   },
   {
     name: "Dia",
@@ -35,10 +31,9 @@ export const stack = [
   },
   {
     name: "Safari",
-    logo: "https://cdn.simpleicons.org/safari",
     description: "My favorite browser on mobile",
     platforms: "iOS",
-    appIcon: "/stack-app-icons/safari.png",
+    appIcon: "/stack-app-icons/safari.svg",
   },
   {
     name: "iPhone 15 Pro",
@@ -48,17 +43,16 @@ export const stack = [
   },
   {
     name: "BMW 330i",
-    logo: "https://cdn.simpleicons.org/bmw",
+    appIcon: "/stack-app-icons/bmw.svg",
     description: "2021. Just fun to drive.",
     platforms: "Physical",
   },
   {
     name: "Zed",
-    logo: "https://cdn.simpleicons.org/zedindustries",
     description:
-      "Started using this as my code editor of choice at the end of 2025. I like it's speed, simplicity, and Claude Code integration.",
+      "Started using this as my code editor of choice at the end of 2025. I like its speed, simplicity, and Claude Code integration.",
     platforms: "macOS",
-    appIcon: "/stack-app-icons/zed.png",
+    appIcon: "/stack-app-icons/zedindustries.svg",
   },
   {
     name: "Xcode",
@@ -68,60 +62,52 @@ export const stack = [
   },
   {
     name: "Spotify",
-    logo: "https://cdn.simpleicons.org/spotify",
     description: "Music, Podcasts",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/spotify.png",
+    appIcon: "/stack-app-icons/spotify.svg",
   },
   {
-    name: "Youtube",
-    logo: "https://cdn.simpleicons.org/youtube",
+    name: "YouTube",
     description: "Videos, Podcasts",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/youtube.png",
+    appIcon: "/stack-app-icons/youtube.svg",
   },
   {
     name: "Substack",
-    logo: "https://cdn.simpleicons.org/substack",
     description: "My favorite newsletter platform",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/substack.png",
+    appIcon: "/stack-app-icons/substack.svg",
   },
   {
     name: "Claude",
-    logo: "https://cdn.simpleicons.org/anthropic",
     description:
       "My latest AI assistant of choice. Though it seems to change like once a fiscal quarter.",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/claude.png",
+    appIcon: "/stack-app-icons/claude.svg",
   },
   {
     name: "Claude Code",
-    logo: "https://cdn.simpleicons.org/anthropic",
     description: "The best coding agent for now. We'll see if it changes.",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/claude-code.png",
+    appIcon: "/stack-app-icons/claudecode.svg",
   },
   {
     name: "Letterboxd",
-    logo: "https://cdn.simpleicons.org/letterboxd",
     description: "Where I track the movies I watch.",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/letterboxd.png",
+    appIcon: "/stack-app-icons/letterboxd.svg",
   },
   {
     name: "Goodreads",
-    logo: "https://cdn.simpleicons.org/goodreads",
     description: "Where I track the books I read.",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/goodreads.png",
+    appIcon: "/stack-app-icons/goodreads.svg",
   },
   {
-    name: "Github",
-    logo: "https://cdn.simpleicons.org/github",
+    name: "GitHub",
     description: "How would I build without it?",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/github.png",
+    appIcon: "/stack-app-icons/github.svg",
   },
   {
     name: "Copilot",
@@ -138,10 +124,9 @@ export const stack = [
   },
   {
     name: "Google Calendar",
-    logo: "https://cdn.simpleicons.org/googlecalendar",
-    description: "Where I keep my work life oragnized.",
+    description: "Where I keep my work life organized.",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/google-calendar.png",
+    appIcon: "/stack-app-icons/google-calendar.svg",
   },
   {
     name: "itsycal",
@@ -152,10 +137,9 @@ export const stack = [
   },
   {
     name: "Raycast",
-    logo: "https://cdn.simpleicons.org/raycast",
     description: "A necessity for macOS power users.",
     platforms: "macOS",
-    appIcon: "/stack-app-icons/raycast.png",
+    appIcon: "/stack-app-icons/raycast.svg",
   },
   {
     name: "Passwords",
@@ -164,7 +148,7 @@ export const stack = [
     appIcon: "/stack-app-icons/passwords.webp",
   },
   {
-    name: "Airpods Pro 3",
+    name: "AirPods Pro 3",
     device: "airpods",
     description: "The best earbuds.",
     platforms: "Physical",
@@ -184,21 +168,18 @@ export const stack = [
   },
   {
     name: "Loom",
-    logo: "https://cdn.simpleicons.org/loom",
     description: "How I record videos to share with my coworkers.",
     platforms: "macOS",
-    appIcon: "/stack-app-icons/loom.png",
+    appIcon: "/stack-app-icons/loom.svg",
   },
   {
     name: "Robinhood",
-    logo: "https://cdn.simpleicons.org/robinhood",
     description: "My personal stock trading platform.",
     platforms: "macOS, iOS",
-    appIcon: "/stack-app-icons/robinhood.png",
+    appIcon: "/stack-app-icons/robinhood.svg",
   },
   {
     name: "Fidelity",
-    logo: "https://cdn.simpleicons.org/fidelity",
     description: "My retirement accounts platform.",
     platforms: "macOS, iOS",
     appIcon: "/stack-app-icons/fidelity.webp",
@@ -219,7 +200,7 @@ export const stack = [
   {
     name: "Midjourney",
     description:
-      "My Midjourney subscription gets toggled on and off depending on whether a visual project I'm working on rears it's head.",
+      "My Midjourney subscription gets toggled on and off depending on whether a visual project I'm working on rears its head.",
     platforms: "macOS",
     appIcon: "/stack-app-icons/midjourney.webp",
   },
@@ -238,11 +219,10 @@ export const stack = [
   },
   {
     name: "Cash App Taxes",
-    logo: "https://cdn.simpleicons.org/cashapp",
     description:
       "Literally the best tax processing software. Genuinely fun to use?",
     platforms: "macOS",
-    appIcon: "/stack-app-icons/cash-app-taxes.png",
+    appIcon: "/stack-app-icons/cashapp.svg",
   },
   {
     name: "Mymind",
@@ -258,10 +238,9 @@ export const stack = [
   },
   {
     name: "Strava",
-    logo: "https://cdn.simpleicons.org/strava",
     description:
       "Keeps track of my workouts, and inspires me to keep up with my more athletic friends.",
     platforms: "iOS",
-    appIcon: "/stack-app-icons/strava.png",
+    appIcon: "/stack-app-icons/strava.svg",
   },
 ];

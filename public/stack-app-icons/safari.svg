@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#41ddff"/><stop offset="1" stop-color="#0350ed"/></linearGradient>
+  </defs>
+  <circle fill="url(#sea)" cx="12" cy="12" r="10.5"/>
+  <g fill="none" stroke="white">
+    <circle cx="12" cy="12" r="9.55" stroke-width=".84" stroke-dasharray=".28 1.72" pathLength="120"/>
+    <circle cx="12" cy="12" r="9.14" stroke-width="1.58" stroke-dasharray=".28 3.72" pathLength="120"/>
+  </g>
+  <path fill="#fff" d="M10.85 10.85l2.3 2.3-8.3 6z"/>
+  <path fill="#ff292c" d="M10.85 10.85l2.3 2.3 6-8.3z"/>
+  <path fill="#000" opacity=".15" d="M4.85 19.15l8.3-6 6-8.3z"/>
+</svg>
