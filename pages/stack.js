@@ -139,244 +139,163 @@ function Icon({ item }) {
 const phoneLayout =
   "(max-width: 700px), (pointer: coarse) and (max-height: 500px)";
 
-// The spacers center the first and last rows, so one row of travel always
-// advances one tool. Only update nearby icons, without rendering on scroll.
-function useScrollFocus(grid, setSelection) {
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+// Keep the same buttons mounted in both layouts. The grid scroll offset and
+// the centered list item are independent, even when the viewport changes.
+function useBrowser(grid) {
   const [mobile, setMobile] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia(phoneLayout);
-    function changeLayout() {
-      setMobile(query.matches);
-      if (query.matches) setSelection(null);
-    }
-    changeLayout();
-    query.addEventListener("change", changeLayout);
-    return () => query.removeEventListener("change", changeLayout);
-  }, [setSelection]);
+  const [open, setOpen] = useState(false);
+  const browsing = mobile || open;
+  const current = useRef(0);
+  const offset = useRef(0);
+  const motion = useRef(null);
+  const pending = useRef(null);
 
   useEffect(() => {
-    if (!mobile) return;
+    const query = window.matchMedia(phoneLayout);
+    function resize() {
+      setMobile(query.matches);
+      if (query.matches) setOpen(false);
+    }
+    resize();
+    query.addEventListener("change", resize);
+    return () => query.removeEventListener("change", resize);
+  }, []);
+
+  function toggle(index, pointer) {
+    const list = grid.current;
+    const button = list.children[index].firstElementChild;
+    const from = button.getBoundingClientRect();
+    motion.current?.cancel();
+    if (!browsing) offset.current = list.scrollTop;
+    current.current = index;
+    pending.current = { button, from, pointer };
+    setOpen(!browsing);
+  }
+
+  function select(index, pointer) {
+    if (!browsing || (!mobile && index === current.current)) {
+      toggle(index, pointer);
+    } else {
+      grid.current.children[index].scrollIntoView({
+        block: "center",
+        behavior: reducedMotion() ? "instant" : "smooth",
+      });
+    }
+  }
+
+  useBeforePaint(() => {
     const list = grid.current;
     const rows = list.children;
     let frame;
     let step;
-    let previous = 0;
-
     function update() {
       frame = null;
       if (!step) return;
-      const position = Math.max(
-        0,
-        Math.min(rows.length - 1, list.scrollTop / step),
-      );
-      const current = Math.round(position);
-      if (previous !== current) {
-        rows[previous].removeAttribute("aria-current");
-        rows[previous].style.removeProperty("--proximity");
-        previous = current;
+      const position = Math.max(0, Math.min(rows.length - 1, list.scrollTop / step));
+      const index = Math.round(position);
+      const row = rows[index];
+      if (index !== current.current) {
+        const last = rows[current.current];
+        last.removeAttribute("aria-current");
+        last.style.removeProperty("--proximity");
+        current.current = index;
       }
-      if (!rows[current].hasAttribute("aria-current")) tint(rows[current]);
-      rows[current].setAttribute("aria-current", "true");
-      rows[current].style.setProperty(
-        "--proximity",
-        1 - 2 * Math.abs(position - current),
-      );
+      if (!row.hasAttribute("aria-current")) {
+        tint(row);
+        row.setAttribute("aria-current", "true");
+      }
+      row.style.setProperty("--proximity", 1 - 2 * Math.abs(position - index));
     }
-
     function scroll() {
       if (!frame) frame = requestAnimationFrame(update);
     }
     function measure() {
-      step = rows[0].getBoundingClientRect().height;
+      const height = rows[0].getBoundingClientRect().height;
+      if (height === step) return;
+      step = height;
+      list.scrollTop = current.current * step;
       update();
     }
+
+    if (browsing) measure();
+    else list.scrollTop = offset.current;
+
+    const change = pending.current;
+    pending.current = null;
+    if (change) {
+      const { button, from, pointer } = change;
+      if (!browsing) {
+        const rect = button.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > list.clientHeight) {
+          button.scrollIntoView({ block: "nearest", behavior: "instant" });
+        }
+      }
+      if (pointer) button.dataset.pointerReturn = "true";
+      else delete button.dataset.pointerReturn;
+      button.focus({ preventScroll: true });
+      if (!reducedMotion()) {
+        const to = button.getBoundingClientRect();
+        const dx = from.left - to.left + (from.width - to.width) / 2;
+        const dy = from.top - to.top + (from.height - to.height) / 2;
+        motion.current = button.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})`, zIndex: 2 },
+          { transform: "none", zIndex: 2 },
+        ], { duration: browsing ? 430 : 340, easing: "cubic-bezier(.2,.85,.19,1)" });
+      }
+    }
+    if (!browsing) return;
+    // Apply the initial palette before enabling transitions between rows.
+    const page = list.closest("main");
+    list.getBoundingClientRect();
+    page.dataset.blend = "true";
     const observer = new ResizeObserver(measure);
     observer.observe(rows[0]);
-    measure();
     list.addEventListener("scroll", scroll, { passive: true });
     return () => {
+      delete page.dataset.blend;
       cancelAnimationFrame(frame);
       observer.disconnect();
       list.removeEventListener("scroll", scroll);
-      rows[previous].removeAttribute("aria-current");
-      rows[previous].style.removeProperty("--proximity");
+      rows[current.current].removeAttribute("aria-current");
+      rows[current.current].style.removeProperty("--proximity");
     };
-  }, [grid, mobile]);
+  }, [grid, browsing]);
 
-  return mobile;
-}
-
-// Send each neighbor past the first edge along its outward path.
-function scatter(grid, origin) {
-  const { width, height } = grid.getBoundingClientRect();
-  const center = origin.getBoundingClientRect();
-  // Bias the burst toward the chosen tool while keeping the center clear.
-  const burstX = width / 2 + (center.left + center.width / 2 - width / 2) * 0.3;
-  const burstY =
-    height / 2 + (center.top + center.height / 2 - height / 2) * 0.3;
-  const slots = Array.from(grid.children);
-  const bounds = slots.map((slot) => slot.getBoundingClientRect());
-  slots.forEach((slot, i) => {
-    const rect = bounds[i];
-    if (slot.contains(origin) || rect.bottom < 0 || rect.top > height) return;
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const angle = Math.atan2(y - burstY, x - burstX);
-    const vx = Math.cos(angle);
-    const vy = Math.sin(angle);
-    const distance = Math.min(
-      ((vx > 0 ? width - x : x) + rect.width) / Math.abs(vx),
-      ((vy > 0 ? height - y : y) + rect.height) / Math.abs(vy),
-    );
-    // Longer paths travel faster. Stretch slightly along the flight direction
-    // so the blur follows the motion without widening the icon across it.
-    const speed = Math.min(distance / 600, 1);
-    const stretch = speed * 0.12;
-    const xy = stretch * vx * vy;
-    const smear = `matrix(${1 + stretch * vx * vx}, ${xy}, ${xy}, ${1 + stretch * vy * vy}, 0, 0)`;
-    slot.style.setProperty("--blur", `${1 + 2 * speed}px`);
-    slot.style.setProperty(
-      "--flight",
-      `translate(${distance * vx}px, ${distance * vy}px) ${smear} rotate(${vx * 14}deg)`,
-    );
-  });
-}
-
-// The button in the dialog is a transparent target. Its grid counterpart
-// keeps the original image mounted and moves into this space.
-function ToolDetail({ selection, setSelection }) {
-  const { item, origin, closing } = selection;
-  const dialog = useRef(null);
-  const target = useRef(null);
-
-  useLayoutEffect(() => {
-    const modal = dialog.current;
-    modal.showModal();
-    modal.focus({ preventScroll: true });
-
-    function position() {
-      const from = origin.parentElement.getBoundingClientRect();
-      const to = target.current.getBoundingClientRect();
-      // Render at full resolution and scale down into the grid slot.
-      // Scaling a grid-sized bitmap up softens the icon in WebKit.
-      origin.style.setProperty("--rest-scale", from.width / to.width);
-      origin.style.setProperty(
-        "--zoom",
-        `translate(${to.left - from.left}px, ${to.top - from.top}px)`,
-      );
-    }
-    position();
-    // Establish the starting scale before enabling the transition.
-    origin.getBoundingClientRect();
-    origin.dataset.zoomReady = "true";
-    modal.dataset.ready = "true";
-    const observer = new ResizeObserver(position);
-    observer.observe(modal);
-    observer.observe(target.current);
-    observer.observe(origin.parentElement);
-    modal.addEventListener("scroll", position);
-    return () => {
-      observer.disconnect();
-      modal.removeEventListener("scroll", position);
-      delete origin.dataset.zoomReady;
-      origin.style.removeProperty("--rest-scale");
-      origin.style.removeProperty("--zoom");
-      modal.close();
-    };
-  }, [origin]);
-
-  useLayoutEffect(() => {
-    if (!closing) return;
-    // CSS reverses in place. A subsequent click invalidates this particular
-    // return, even if its transition has already queued a completion callback.
-    const grid = origin.closest("ul");
-    const flights = grid.getAnimations({ subtree: true });
-    Promise.allSettled(flights.map((animation) => animation.finished)).then(
-      () => {
-        setSelection((current) => (current === selection ? null : current));
-      },
-    );
-  }, [closing, origin, selection, setSelection]);
-
-  function toggle() {
-    setSelection({ ...selection, closing: !closing });
-  }
-
-  return (
-    <dialog
-      className={styles.detail}
-      ref={dialog}
-      aria-labelledby="tool-name"
-      aria-describedby="tool-description"
-      data-closing={closing}
-      onCancel={(event) => {
+  useEffect(() => {
+    if (!open) return;
+    function key(event) {
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key === "Escape") {
         event.preventDefault();
-        if (!closing) toggle();
-      }}
-      onClick={(event) => {
-        // WebKit restores :focus-visible even after a mouse dismissal.
-        if (event.detail && !closing) origin.dataset.pointerReturn = "true";
-        else delete origin.dataset.pointerReturn;
-        toggle();
-      }}
-    >
-      <button
-        type="button"
-        className={styles.hero}
-        ref={target}
-        aria-label={closing ? `Show ${item.name}` : "Return to all tools"}
-      />
-      <div className={styles.caption}>
-        <h2 id="tool-name">{item.name}</h2>
-        <p id="tool-description">{item.description}</p>
-      </div>
-      <button
-        className={styles.close}
-        type="button"
-        aria-label={closing ? "Reopen" : "Close"}
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M5 5l10 10M15 5 5 15"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
-    </dialog>
-  );
+        toggle(current.current, false);
+        return;
+      }
+      const delta = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const row = grid.current.children[current.current + delta];
+      if (row) {
+        row.firstElementChild.focus({ preventScroll: true });
+        row.scrollIntoView({ block: "center", behavior: reducedMotion() ? "instant" : "smooth" });
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [open]);
+
+  return { browsing, open, select, close: (pointer) => toggle(current.current, pointer) };
 }
 
 export default function StackPage() {
   const grid = useRef(null);
-  const [selection, setSelection] = useState(null);
-  const mobile = useScrollFocus(grid, setSelection);
+  const { browsing, open, select, close } = useBrowser(grid);
 
   useEffect(() => {
     document.body.classList.add("loaded", "stack-page");
     return () => document.body.classList.remove("stack-page");
   }, []);
-
-  function select(item, origin) {
-    if (mobile) {
-      origin.parentElement.scrollIntoView({
-        block: "center",
-        behavior: reducedMotion() ? "instant" : "smooth",
-      });
-      return;
-    }
-    tint(origin.parentElement);
-    origin.focus({ preventScroll: true });
-    if (!reducedMotion()) scatter(grid.current, origin);
-    setSelection({ item, origin, closing: false });
-  }
 
   return (
     <>
@@ -390,12 +309,12 @@ export default function StackPage() {
       <main
         className={styles.page}
         aria-label="Tools I Use"
-        data-focused={!!selection}
+        data-list={browsing} data-open={open}
       >
         <div
           aria-hidden="true"
           className={styles.ambient}
-          data-visible={mobile || (!!selection && !selection.closing)}
+          data-visible={browsing}
         >
           <div />
           <span />
@@ -408,27 +327,27 @@ export default function StackPage() {
           className={styles.grid}
           ref={grid}
           onLoadCapture={(event) => {
-            const row = event.target.closest('li[aria-current], li[data-selected="true"]');
+            const row = event.target.closest('li[aria-current]');
             if (row) tint(row);
           }}
-          data-scattered={!!selection && !selection.closing}
+          onClick={(event) => {
+            if (open && !event.target.closest("button")) close(true);
+          }}
           aria-label="Tools"
         >
           {tools.map((item, index) => (
             <li
               className={styles.slot}
               key={item.name}
-              data-selected={selection?.item === item}
             >
               <button
                 className={styles.tool}
                 type="button"
                 aria-label={item.name}
-                aria-haspopup={mobile ? undefined : "dialog"}
-                aria-describedby={mobile ? `description-${index}` : undefined}
+                aria-describedby={browsing ? `description-${index}` : undefined}
                 onBlur={(event) => delete event.currentTarget.dataset.pointerReturn}
                 onKeyDown={(event) => delete event.currentTarget.dataset.pointerReturn}
-                onClick={(event) => select(item, event.currentTarget)}
+                onClick={(event) => select(index, event.detail > 0)}
               >
                 <span className={styles.surface}>
                   <Icon item={item} />
@@ -441,8 +360,28 @@ export default function StackPage() {
             </li>
           ))}
         </ul>
-        {selection && (
-          <ToolDetail selection={selection} setSelection={setSelection} />
+        {open && (
+          <button
+            className={styles.close}
+            type="button"
+            aria-label="Return to all tools"
+            onClick={(event) => close(event.detail > 0)}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 5l10 10M15 5 5 15"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
         )}
       </main>
     </>
