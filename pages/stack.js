@@ -105,78 +105,6 @@ function useScrollFocus(grid, setSelection) {
   return mobile;
 }
 
-// Measure the stationary slots once. Only the artwork inside each slot moves.
-function useMagnet(grid, active) {
-  useEffect(() => {
-    const area = grid.current;
-    const media = window.matchMedia(
-      "(any-hover: hover) and (prefers-reduced-motion: no-preference)",
-    );
-    if (active) return;
-
-    let positions;
-    let frame;
-    let pointer;
-    function draw() {
-      frame = null;
-      if (!positions) {
-        positions = Array.from(area.children, (slot) => {
-          return {
-            button: slot.firstElementChild,
-            x: slot.offsetLeft + slot.offsetWidth / 2,
-            y: slot.offsetTop + slot.offsetHeight / 2 - area.scrollTop,
-            radius: slot.offsetWidth * 1.75,
-          };
-        });
-      }
-      for (const point of positions) {
-        const dx = pointer.clientX - point.x;
-        const dy = pointer.clientY - point.y;
-        const distance = Math.hypot(dx, dy);
-        if (distance < point.radius) {
-          const pull = 0.18 * (1 - distance / point.radius);
-          point.button.style.setProperty(
-            "--magnet",
-            `${dx * pull}px ${dy * pull}px`,
-          );
-          point.moved = true;
-        } else if (point.moved) {
-          point.button.style.removeProperty("--magnet");
-          point.moved = false;
-        }
-      }
-    }
-    function move(event) {
-      if (!media.matches || event.pointerType !== "mouse") return;
-      pointer = event;
-      if (!frame) frame = requestAnimationFrame(draw);
-    }
-    function reset() {
-      cancelAnimationFrame(frame);
-      frame = null;
-      positions?.forEach(({ button }) =>
-        button.style.removeProperty("--magnet"),
-      );
-      positions = null;
-    }
-    area.addEventListener("pointermove", move);
-    area.addEventListener("pointerleave", reset);
-    area.addEventListener("scroll", reset);
-    window.addEventListener("resize", reset);
-    window.addEventListener("blur", reset);
-    media.addEventListener("change", reset);
-    return () => {
-      reset();
-      area.removeEventListener("pointermove", move);
-      area.removeEventListener("pointerleave", reset);
-      area.removeEventListener("scroll", reset);
-      window.removeEventListener("resize", reset);
-      window.removeEventListener("blur", reset);
-      media.removeEventListener("change", reset);
-    };
-  }, [grid, active]);
-}
-
 // Send each neighbor past the first edge along its outward path.
 function scatter(grid, origin) {
   const { width, height } = grid.getBoundingClientRect();
@@ -324,7 +252,6 @@ export default function StackPage() {
   const grid = useRef(null);
   const [selection, setSelection] = useState(null);
   const mobile = useScrollFocus(grid, setSelection);
-  useMagnet(grid, mobile || !!selection);
 
   useEffect(() => {
     document.body.classList.add("loaded", "stack-page");
