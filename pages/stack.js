@@ -8,31 +8,47 @@ const tools = [...stack].sort((a, b) => a.name.localeCompare(b.name, "en"));
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Sample once per image. Group by hue so white margins and lettering
-// don't overwhelm smaller, colorful parts of the artwork.
+// Measure white coverage separately so even small colored marks retain their hue.
 const palettes = new WeakMap();
 function palette(image) {
   if (palettes.has(image)) return palettes.get(image);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 40;
   const ctx = canvas.getContext("2d");
-  if (!ctx || !image.naturalWidth) return [];
-  ctx.drawImage(image, 0, 0, 40, 40);
+  if (!ctx || !image.naturalWidth) return { white: 0 };
+  if (getComputedStyle(image.parentElement).backgroundImage !== "none") {
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 40, 40);
+  }
+  const transform = getComputedStyle(image).transform;
+  const size = transform === "none" ? 40 : 40 * new DOMMatrix(transform).a;
+  ctx.drawImage(image, (40 - size) / 2, (40 - size) / 2, size, size);
   const pixels = ctx.getImageData(0, 0, 40, 40).data;
+  let white = 0;
+  let visible = 0;
   const bins = Array(24).fill(0);
   for (let i = 0; i < pixels.length; i += 4) {
     const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
     const max = Math.max(r, g, b);
     const range = max - Math.min(r, g, b);
-    if (range < 28 || pixels[i + 3] < 128) continue;
+    const alpha = pixels[i + 3] / 255;
+    visible += alpha;
+    if (range < 28) {
+      white += alpha * Math.max(0, Math.min(1, (max - range - 205) / 40));
+      continue;
+    }
+    if (alpha < 0.5) continue;
     const hue = max === r ? (g - b) / range
       : max === g ? 2 + (b - r) / range : 4 + (r - g) / range;
     bins[Math.round((hue + 6) * 4) % 24] += range;
   }
   const peak = Math.max(...bins);
-  const hues = peak < 900 ? [] : [bins.indexOf(peak) * 15];
-  palettes.set(image, hues);
-  return hues;
+  const sample = {
+    hue: peak < 900 ? undefined : bins.indexOf(peak) * 15,
+    white: white / (visible || 1),
+  };
+  palettes.set(image, sample);
+  return sample;
 }
 
 // Deep shade, sampled-color tint, accent, edge and light placement.
@@ -78,7 +94,10 @@ function tint(row) {
   const image = row.querySelector("img");
   const key = image ? image.src.split("/").pop().split(".")[0] : "duo";
   const [deep, bloom, accent, edge, x, y] = (washes[key] || washes.duo).split(" ");
-  const [hue] = image ? palette(image) : [];
+  // The inline Duo glyph covers 26 × 22 of its 28 × 28 viewBox at 74% scale.
+  const { hue, white } = image ? palette(image) : { white: 1 - 0.74 ** 2 * 26 * 22 / 28 ** 2 };
+  page.dataset.light = white >= 0.46;
+  page.style.setProperty("--white", Math.sqrt(white).toFixed(3));
   const light = hue === undefined ? `#${bloom}`
     : `color-mix(in srgb, #${bloom} 68%, hsl(${hue} 89% 55%))`;
   page.style.setProperty("--deep", `#${deep}`);
@@ -380,6 +399,7 @@ export default function StackPage() {
         >
           <div />
           <span />
+          <i className={styles.shade} />
         </div>
         <div className={styles.home}>
           <ProfileHomeButton />
