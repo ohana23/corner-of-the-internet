@@ -8,42 +8,11 @@ const tools = [...stack].sort((a, b) => a.name.localeCompare(b.name, "en"));
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function DeviceIcon({ device }) {
+function Icon({ item }) {
   return (
-    <svg viewBox="0 0 28 28" width="28" height="28" fill="currentColor">
-      {device === "airpods" &&
-        [false, true].map((mirror) => (
-          <g
-            key={String(mirror)}
-            transform={mirror ? "translate(28 0) scale(-1 1)" : undefined}
-          >
-            <path d="M2 8a5 5 0 0 1 5-5q3 0 4 3h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-2q-1 2-2.8 2L6 23a1.8 1.8 0 0 1-3.6-.5l1.3-10.7A5 5 0 0 1 2 8Z" />
-            <rect
-              x="4"
-              y="6"
-              width="2"
-              height="4"
-              rx="1"
-              fill="var(--background-color)"
-            />
-          </g>
-        ))}
-      {device === "watch" && (
-        <>
-          <path d="M9 1h10l1 5H8zm-1 21h12l-1 5H9z" />
-          <rect x="5" y="4.5" width="18" height="19" rx="5" />
-          <rect x="23" y="9" width="1.6" height="4" rx=".8" />
-          <path
-            d="M14 8v6l4 2"
-            fill="none"
-            stroke="var(--background-color)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-      {device === "duo" && (
-        <>
+    <span className={styles.icon} aria-hidden="true">
+      {item.device === "duo" ? (
+        <svg viewBox="0 0 28 28" fill="currentColor">
           <rect x="1" y="3" width="26" height="22" rx="4" />
           <path
             d="M13.5 3h1v22h-1z"
@@ -59,23 +28,7 @@ function DeviceIcon({ device }) {
             rx=".5"
             fill="var(--background-color)"
           />
-        </>
-      )}
-      {device === "blender" && (
-        <path
-          fillRule="evenodd"
-          d="M7 2q7-2 14 0v2H7zm0 3h14l-2 11H9zm2 12h10l2 7q0 2-2 2H9q-2 0-2-2zm5 3a1.6 1.6 0 1 0 .01 0Z"
-        />
-      )}
-    </svg>
-  );
-}
-
-function Icon({ item }) {
-  return (
-    <span className={styles.icon} aria-hidden="true">
-      {item.device ? (
-        <DeviceIcon device={item.device} />
+        </svg>
       ) : (
         <img src={item.appIcon} alt="" draggable="false" />
       )}
@@ -241,9 +194,16 @@ function scatter(grid, origin) {
       ((vx > 0 ? width - x : x) + rect.width) / Math.abs(vx),
       ((vy > 0 ? height - y : y) + rect.height) / Math.abs(vy),
     );
+    // Longer paths travel faster. Stretch slightly along the flight direction
+    // so the blur follows the motion without widening the icon across it.
+    const speed = Math.min(distance / 600, 1);
+    const stretch = speed * 0.12;
+    const xy = stretch * vx * vy;
+    const smear = `matrix(${1 + stretch * vx * vx}, ${xy}, ${xy}, ${1 + stretch * vy * vy}, 0, 0)`;
+    slot.style.setProperty("--blur", `${1 + 2 * speed}px`);
     slot.style.setProperty(
       "--flight",
-      `translate(${distance * vx}px, ${distance * vy}px) rotate(${vx * 14}deg)`,
+      `translate(${distance * vx}px, ${distance * vy}px) ${smear} rotate(${vx * 14}deg)`,
     );
   });
 }

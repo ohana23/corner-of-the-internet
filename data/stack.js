@@ -134,21 +134,8 @@ export const stack = [
     appIcon: "/stack-app-icons/passwords.webp",
   },
   {
-    name: "AirPods Pro 3",
-    device: "airpods",
-    description: "The best earbuds.",
-    platforms: "Physical",
-  },
-  {
-    name: "Apple Watch Series 10",
-    device: "watch",
-    description: "My fitness tracker.",
-    platforms: "Physical",
-  },
-  {
     name: "Anker 3-in-1 Cube Charger",
-    description:
-      "The only charger I need for my phone, Airpods, and Apple Watch.",
+    description: "The only charger I need.",
     platforms: "Physical",
     appIcon: "/stack-app-icons/anker.webp",
   },
@@ -163,13 +150,6 @@ export const stack = [
     description: "My personal stock trading platform.",
     platforms: "macOS, iOS",
     appIcon: "/stack-app-icons/robinhood.svg",
-  },
-  {
-    name: "Beast Blender",
-    device: "blender",
-    description:
-      "A nice upgrade from a NutriBullet. I wish the cups were easier to clean, but everything about this screams high-quality industrial design.",
-    platforms: "Physical",
   },
   {
     name: "Gifski",

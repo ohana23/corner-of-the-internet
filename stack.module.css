@@ -29,7 +29,7 @@
 }
 
 .grid {
-    --columns: 8;
+    --columns: 7;
     --step: clamp(86px, min(11vw, 16vh), 148px);
     --size: clamp(52px, calc(var(--step) * .55), 80px);
     --gap: calc(var(--step) - var(--size));
@@ -62,13 +62,19 @@
 .slot {
     flex: 0 0 var(--size);
     height: var(--size);
-    transition: transform 480ms cubic-bezier(.18,.78,.22,1);
+    transition:
+        transform 280ms cubic-bezier(.14,.74,.22,1),
+        filter 175ms ease-out;
 }
 
 .grid[data-scattered="true"] .slot:not([data-selected="true"]) {
     transform: var(--flight, none);
+    filter: blur(var(--blur, 0px));
     visibility: hidden;
-    transition: transform 400ms cubic-bezier(.42,0,.65,.65), visibility 0s 400ms;
+    transition:
+        transform 220ms cubic-bezier(.35,.04,.62,.48),
+        filter 185ms ease-in,
+        visibility 0s 220ms;
 }
 
 .slot[data-selected="true"] {
@@ -259,7 +265,6 @@
 
 @media (max-width: 900px) {
     .grid {
-        --columns: 7;
         --step: min(12vw, 122px);
     }
 }
