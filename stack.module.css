@@ -309,13 +309,11 @@
     margin: 8px 0 0;
     font-size: var(--fs-16);
     line-height: var(--lh-body-lg);
-    color: #67676c;
     text-wrap: balance;
 }
 
 .close {
     border-radius: 50%;
-    background: color-mix(in srgb, currentColor 6%, transparent);
 }
 
 .detail .caption,
@@ -427,5 +425,68 @@
     .slot:not([data-selected="true"]) .tool,
     .close:active {
         transform: none !important;
+    }
+}
+
+/* A single backdrop stays mounted through reversals and scroll changes. */
+.ambient,
+.ambient::before,
+.ambient::after,
+.ambient > div {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: color 620ms ease;
+}
+
+.ambient {
+    z-index: -1;
+    background: var(--deep);
+    opacity: 0;
+    transition: opacity 340ms ease, background-color 620ms ease;
+}
+
+.ambient[data-visible="true"] {
+    opacity: 1;
+    transition-duration: 480ms, 620ms;
+}
+
+.ambient::before {
+    content: "";
+    color: var(--bloom);
+    background: radial-gradient(ellipse 85% 90% at 10% 2%, currentColor, transparent);
+}
+
+.ambient > div {
+    color: var(--accent);
+    background: radial-gradient(ellipse 65% 86% at 96% 20%, currentColor, transparent);
+}
+
+.ambient::after {
+    content: "";
+    color: var(--edge);
+    background:
+        radial-gradient(ellipse 60% 55% at 50% 72%, rgba(0,0,0,.32), transparent),
+        radial-gradient(ellipse 75% 55% at 12% 108%, currentColor, transparent);
+}
+
+.detail[open],
+.mobileCaption {
+    color: white;
+}
+
+.caption p,
+.mobileCaption p {
+    color: rgba(255,255,255,.9);
+}
+
+.close {
+    background: rgba(0,0,0,.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient::before,
+    .ambient::after {
+        transition: none;
     }
 }

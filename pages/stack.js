@@ -8,6 +8,53 @@ const tools = [...stack].sort((a, b) => a.name.localeCompare(b.name, "en"));
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Sample once per image. Group by hue so white margins and lettering
+// don't overwhelm smaller, colorful parts of the artwork.
+const palettes = new WeakMap();
+function palette(image) {
+  if (palettes.has(image)) return palettes.get(image);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 40;
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !image.naturalWidth) return [];
+  ctx.drawImage(image, 0, 0, 40, 40);
+  const pixels = ctx.getImageData(0, 0, 40, 40).data;
+  const bins = Array(24).fill(0);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+    const max = Math.max(r, g, b);
+    const range = max - Math.min(r, g, b);
+    if (range < 28 || pixels[i + 3] < 128) continue;
+    const hue = max === r ? (g - b) / range
+      : max === g ? 2 + (b - r) / range : 4 + (r - g) / range;
+    bins[Math.round((hue + 6) * 4) % 24] += range;
+  }
+  const hues = [];
+  const peak = Math.max(...bins);
+  while (hues.length < 3) {
+    const weight = Math.max(...bins);
+    if (weight < Math.max(900, peak * 0.075)) break;
+    const index = bins.indexOf(weight);
+    hues.push(index * 15);
+    for (let j = -2; j <= 2; j++) bins[(index + j + 24) % 24] = 0;
+  }
+  palettes.set(image, hues);
+  return hues;
+}
+
+function tint(row) {
+  const page = row.closest("main");
+  const image = row.querySelector("img");
+  const hues = image ? palette(image) : [];
+  // Monochrome artwork gets a graphite and silver wash.
+  const [base = 218, accent = base + 23, edge = base - 19] = hues;
+  const color = (h, s, l) => `hsl(${h} ${hues.length ? s : 9}% ${l}%)`;
+  page.style.setProperty("--deep", color(base, 62, 15));
+  page.style.setProperty("--bloom", color(base, 86, 56));
+  page.style.setProperty("--accent", color(accent, 82, 62));
+  page.style.setProperty("--edge", color(edge, 78, 44));
+}
+
 function Icon({ item }) {
   return (
     <span className={styles.icon} aria-hidden="true">
@@ -75,6 +122,7 @@ function useScrollFocus(grid, setSelection) {
         rows[previous].style.removeProperty("--proximity");
         previous = current;
       }
+      if (!rows[current].hasAttribute("aria-current")) tint(rows[current]);
       rows[current].setAttribute("aria-current", "true");
       rows[current].style.setProperty(
         "--proximity",
@@ -271,6 +319,7 @@ export default function StackPage() {
       });
       return;
     }
+    tint(origin.parentElement);
     origin.focus({ preventScroll: true });
     if (!reducedMotion()) scatter(grid.current, origin);
     setSelection({ item, origin, closing: false });
@@ -290,12 +339,23 @@ export default function StackPage() {
         aria-label="Tools I Use"
         data-focused={!!selection}
       >
+        <div
+          aria-hidden="true"
+          className={styles.ambient}
+          data-visible={mobile || (!!selection && !selection.closing)}
+        >
+          <div />
+        </div>
         <div className={styles.home}>
           <ProfileHomeButton />
         </div>
         <ul
           className={styles.grid}
           ref={grid}
+          onLoadCapture={(event) => {
+            const row = event.target.closest('li[aria-current], li[data-selected="true"]');
+            if (row) tint(row);
+          }}
           data-scattered={!!selection && !selection.closing}
           aria-label="Tools"
         >
