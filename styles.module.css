@@ -352,7 +352,7 @@
     box-shadow: var(--avatar-highlight-hover);
 }
 
-.avatar:hover img {
+.avatar.avatarShaderReady:hover img {
     opacity: 0;
 }
 

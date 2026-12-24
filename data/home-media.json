@@ -1,0 +1,423 @@
+{
+  "stills": {
+    "viewer-concept.webp": {
+      "src": "/artifacts/viewer-concept.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/viewer-concept.webp",
+      "srcSet": "/artifacts/carousel/viewer-concept-1x.webp 587w, /artifacts/carousel/viewer-concept.webp 1173w, /artifacts/viewer-concept.webp 2048w",
+      "bytes": {
+        "original": 449516,
+        "lightbox": 311072,
+        "carousel2x": 66760,
+        "carousel1x": 14730
+      }
+    },
+    "camera-redesign-ipad.webp": {
+      "src": "/artifacts/camera-redesign-ipad.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/camera-redesign-ipad.webp",
+      "srcSet": "/artifacts/carousel/camera-redesign-ipad-1x.webp 587w, /artifacts/carousel/camera-redesign-ipad.webp 1173w, /artifacts/camera-redesign-ipad.webp 2048w",
+      "bytes": {
+        "original": 477888,
+        "lightbox": 302340,
+        "carousel2x": 91450,
+        "carousel1x": 26404
+      }
+    },
+    "procore-ai-go.webp": {
+      "src": "/artifacts/procore-ai-go.webp",
+      "width": 3200,
+      "height": 1195,
+      "displaySrc": "/artifacts/carousel/procore-ai-go.webp",
+      "srcSet": "/artifacts/carousel/procore-ai-go-1x.webp 1178w, /artifacts/carousel/procore-ai-go.webp 2356w, /artifacts/procore-ai-go.webp 3200w",
+      "bytes": {
+        "original": 1522532,
+        "lightbox": 233160,
+        "carousel2x": 136974,
+        "carousel1x": 45028
+      }
+    },
+    "camera-redesign.webp": {
+      "src": "/artifacts/camera-redesign.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/camera-redesign.webp",
+      "srcSet": "/artifacts/carousel/camera-redesign-1x.webp 587w, /artifacts/carousel/camera-redesign.webp 1173w, /artifacts/camera-redesign.webp 2048w",
+      "bytes": {
+        "original": 476056,
+        "lightbox": 316156,
+        "carousel2x": 52124,
+        "carousel1x": 9642
+      }
+    },
+    "insta360-pairing.webp": {
+      "src": "/artifacts/insta360-pairing.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/insta360-pairing.webp",
+      "srcSet": "/artifacts/carousel/insta360-pairing-1x.webp 587w, /artifacts/carousel/insta360-pairing.webp 1173w, /artifacts/insta360-pairing.webp 2048w",
+      "bytes": {
+        "original": 347490,
+        "lightbox": 207456,
+        "carousel2x": 82290,
+        "carousel1x": 31168
+      }
+    },
+    "timeline-scrubber.webp": {
+      "src": "/artifacts/timeline-scrubber.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/timeline-scrubber.webp",
+      "srcSet": "/artifacts/carousel/timeline-scrubber-1x.webp 587w, /artifacts/carousel/timeline-scrubber.webp 1173w, /artifacts/timeline-scrubber.webp 2048w",
+      "bytes": {
+        "original": 300400,
+        "lightbox": 153520,
+        "carousel2x": 45974,
+        "carousel1x": 13552
+      }
+    },
+    "groundbreak-24.webp": {
+      "src": "/artifacts/groundbreak-24.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/groundbreak-24.webp",
+      "srcSet": "/artifacts/carousel/groundbreak-24-1x.webp 587w, /artifacts/carousel/groundbreak-24.webp 1173w, /artifacts/groundbreak-24.webp 2048w",
+      "bytes": {
+        "original": 118808,
+        "lightbox": 92136,
+        "carousel2x": 37222,
+        "carousel1x": 12626
+      }
+    },
+    "liquid-glass-icon.webp": {
+      "src": "/artifacts/liquid-glass-icon.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/liquid-glass-icon.webp",
+      "srcSet": "/artifacts/carousel/liquid-glass-icon-1x.webp 587w, /artifacts/carousel/liquid-glass-icon.webp 1173w, /artifacts/liquid-glass-icon.webp 2048w",
+      "bytes": {
+        "original": 362006,
+        "lightbox": 149792,
+        "carousel2x": 31314,
+        "carousel1x": 6750
+      }
+    },
+    "procore-main-app.webp": {
+      "src": "/artifacts/procore-main-app.webp",
+      "width": 3200,
+      "height": 1195,
+      "displaySrc": "/artifacts/carousel/procore-main-app.webp",
+      "srcSet": "/artifacts/carousel/procore-main-app-1x.webp 1178w, /artifacts/carousel/procore-main-app.webp 2356w, /artifacts/procore-main-app.webp 3200w",
+      "bytes": {
+        "original": 2051288,
+        "lightbox": 253376,
+        "carousel2x": 146790,
+        "carousel1x": 48968
+      }
+    },
+    "procore-icons.webp": {
+      "src": "/artifacts/procore-icons.webp",
+      "width": 1324,
+      "height": 1656,
+      "displaySrc": "/artifacts/carousel/procore-icons.webp",
+      "srcSet": "/artifacts/carousel/procore-icons-1x.webp 352w, /artifacts/carousel/procore-icons.webp 704w, /artifacts/procore-icons.webp 1324w",
+      "bytes": {
+        "original": 1781054,
+        "lightbox": 181324,
+        "carousel2x": 55738,
+        "carousel1x": 13742
+      }
+    },
+    "crop-layers.webp": {
+      "src": "/artifacts/crop-layers.webp",
+      "width": 1938,
+      "height": 1414,
+      "displaySrc": "/artifacts/carousel/crop-layers.webp",
+      "srcSet": "/artifacts/carousel/crop-layers-1x.webp 603w, /artifacts/carousel/crop-layers.webp 1206w, /artifacts/crop-layers.webp 1938w",
+      "bytes": {
+        "original": 78732,
+        "lightbox": 78732,
+        "carousel2x": 36410,
+        "carousel1x": 10838
+      }
+    },
+    "workforce-crisis-data.webp": {
+      "src": "/artifacts/workforce-crisis-data.webp",
+      "width": 1442,
+      "height": 1854,
+      "displaySrc": "/artifacts/carousel/workforce-crisis-data.webp",
+      "srcSet": "/artifacts/carousel/workforce-crisis-data-1x.webp 342w, /artifacts/carousel/workforce-crisis-data.webp 684w, /artifacts/workforce-crisis-data.webp 1442w",
+      "bytes": {
+        "original": 203520,
+        "lightbox": 203520,
+        "carousel2x": 78276,
+        "carousel1x": 23566
+      }
+    },
+    "snippets-icon.webp": {
+      "src": "/artifacts/snippets-icon.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/snippets-icon.webp",
+      "srcSet": "/artifacts/carousel/snippets-icon-1x.webp 587w, /artifacts/carousel/snippets-icon.webp 1173w, /artifacts/snippets-icon.webp 2048w",
+      "bytes": {
+        "original": 58922,
+        "lightbox": 44752,
+        "carousel2x": 18714,
+        "carousel1x": 7498
+      }
+    },
+    "snippets-start-screen-new.webp": {
+      "src": "/artifacts/snippets-start-screen-new.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/snippets-start-screen-new.webp",
+      "srcSet": "/artifacts/carousel/snippets-start-screen-new-1x.webp 587w, /artifacts/carousel/snippets-start-screen-new.webp 1173w, /artifacts/snippets-start-screen-new.webp 2048w",
+      "bytes": {
+        "original": 64504,
+        "lightbox": 51674,
+        "carousel2x": 22176,
+        "carousel1x": 9140
+      }
+    },
+    "snippets-profile-new.webp": {
+      "src": "/artifacts/snippets-profile-new.webp",
+      "width": 2048,
+      "height": 1536,
+      "displaySrc": "/artifacts/carousel/snippets-profile-new.webp",
+      "srcSet": "/artifacts/carousel/snippets-profile-new-1x.webp 587w, /artifacts/carousel/snippets-profile-new.webp 1173w, /artifacts/snippets-profile-new.webp 2048w",
+      "bytes": {
+        "original": 101480,
+        "lightbox": 80644,
+        "carousel2x": 34588,
+        "carousel1x": 13722
+      }
+    },
+    "sportai-start-winning.webp": {
+      "src": "/artifacts/sportai-start-winning.webp",
+      "width": 2626,
+      "height": 1357,
+      "displaySrc": "/artifacts/carousel/sportai-start-winning.webp",
+      "srcSet": "/artifacts/carousel/sportai-start-winning-1x.webp 851w, /artifacts/carousel/sportai-start-winning.webp 1703w, /artifacts/sportai-start-winning.webp 2626w",
+      "bytes": {
+        "original": 576380,
+        "lightbox": 576380,
+        "carousel2x": 198920,
+        "carousel1x": 31032
+      }
+    },
+    "sportai-three-designs.webp": {
+      "src": "/artifacts/sportai-three-designs.webp",
+      "width": 2035,
+      "height": 1251,
+      "displaySrc": "/artifacts/carousel/sportai-three-designs.webp",
+      "srcSet": "/artifacts/carousel/sportai-three-designs-1x.webp 716w, /artifacts/carousel/sportai-three-designs.webp 1431w, /artifacts/sportai-three-designs.webp 2035w",
+      "bytes": {
+        "original": 583948,
+        "lightbox": 123388,
+        "carousel2x": 77136,
+        "carousel1x": 29922
+      }
+    },
+    "sportai-3d-phones.webp": {
+      "src": "/artifacts/sportai-3d-phones.webp",
+      "width": 3200,
+      "height": 2048,
+      "displaySrc": "/artifacts/carousel/sportai-3d-phones.webp",
+      "srcSet": "/artifacts/carousel/sportai-3d-phones-1x.webp 688w, /artifacts/carousel/sportai-3d-phones.webp 1375w, /artifacts/sportai-3d-phones.webp 3200w",
+      "bytes": {
+        "original": 316398,
+        "lightbox": 145646,
+        "carousel2x": 47808,
+        "carousel1x": 16930
+      }
+    },
+    "sportai-appstore.webp": {
+      "src": "/artifacts/sportai-appstore.webp",
+      "width": 3200,
+      "height": 2048,
+      "displaySrc": "/artifacts/carousel/sportai-appstore.webp",
+      "srcSet": "/artifacts/carousel/sportai-appstore-1x.webp 688w, /artifacts/carousel/sportai-appstore.webp 1375w, /artifacts/sportai-appstore.webp 3200w",
+      "bytes": {
+        "original": 347528,
+        "lightbox": 178062,
+        "carousel2x": 55818,
+        "carousel1x": 19846
+      }
+    },
+    "sportai-optimize.webp": {
+      "src": "/artifacts/sportai-optimize.webp",
+      "width": 1827,
+      "height": 3200,
+      "displaySrc": "/artifacts/carousel/sportai-optimize.webp",
+      "srcSet": "/artifacts/carousel/sportai-optimize-1x.webp 251w, /artifacts/carousel/sportai-optimize.webp 502w, /artifacts/sportai-optimize.webp 1827w",
+      "bytes": {
+        "original": 155472,
+        "lightbox": 81330,
+        "carousel2x": 17360,
+        "carousel1x": 6312
+      }
+    },
+    "sportai-results.webp": {
+      "src": "/artifacts/sportai-results.webp",
+      "width": 1828,
+      "height": 3200,
+      "displaySrc": "/artifacts/carousel/sportai-results.webp",
+      "srcSet": "/artifacts/carousel/sportai-results-1x.webp 251w, /artifacts/carousel/sportai-results.webp 503w, /artifacts/sportai-results.webp 1828w",
+      "bytes": {
+        "original": 155374,
+        "lightbox": 94404,
+        "carousel2x": 20536,
+        "carousel1x": 7350
+      }
+    },
+    "sportai-total-results.webp": {
+      "src": "/artifacts/sportai-total-results.webp",
+      "width": 1600,
+      "height": 1024,
+      "displaySrc": "/artifacts/carousel/sportai-total-results.webp",
+      "srcSet": "/artifacts/carousel/sportai-total-results-1x.webp 688w, /artifacts/carousel/sportai-total-results.webp 1375w, /artifacts/sportai-total-results.webp 1600w",
+      "bytes": {
+        "original": 37788,
+        "lightbox": 30178,
+        "carousel2x": 22734,
+        "carousel1x": 8716
+      }
+    },
+    "sportai-weeks.webp": {
+      "src": "/artifacts/sportai-weeks.webp",
+      "width": 1827,
+      "height": 3200,
+      "displaySrc": "/artifacts/carousel/sportai-weeks.webp",
+      "srcSet": "/artifacts/carousel/sportai-weeks-1x.webp 251w, /artifacts/carousel/sportai-weeks.webp 502w, /artifacts/sportai-weeks.webp 1827w",
+      "bytes": {
+        "original": 150454,
+        "lightbox": 76348,
+        "carousel2x": 16700,
+        "carousel1x": 6254
+      }
+    }
+  },
+  "videos": {
+    "procore-camera-metadata.mp4": {
+      "src": "/artifacts/procore-camera-metadata.mp4",
+      "width": 1024,
+      "height": 768,
+      "bytes": {
+        "original": 749413,
+        "mp4": 301287
+      }
+    },
+    "procore-safety-observation.mp4": {
+      "src": "/artifacts/procore-safety-observation.mp4",
+      "width": 2400,
+      "height": 800,
+      "bytes": {
+        "original": 1940416,
+        "mp4": 1573847
+      }
+    },
+    "timeline-scrubber-video.mp4": {
+      "src": "/artifacts/timeline-scrubber-video.mp4",
+      "webm": "/artifacts/timeline-scrubber-video.webm",
+      "width": 1024,
+      "height": 768,
+      "bytes": {
+        "original": 640183,
+        "mp4": 428272,
+        "webm": 387743
+      }
+    }
+  },
+  "posters": {
+    "procore-camera-metadata-poster.jpg": {
+      "src": "/artifacts/procore-camera-metadata-poster.webp",
+      "bytes": {
+        "original": 24540,
+        "optimized": 9014
+      }
+    },
+    "procore-safety-observation-poster.jpg": {
+      "src": "/artifacts/procore-safety-observation-poster.webp",
+      "bytes": {
+        "original": 216755,
+        "optimized": 143018
+      }
+    }
+  },
+  "animations": {
+    "snippet-prototype": {
+      "src": "/artifacts/snippet-prototype.mp4",
+      "webm": "/artifacts/snippet-prototype.webm",
+      "poster": "/artifacts/snippet-prototype-poster.webp",
+      "width": 800,
+      "height": 614,
+      "bytes": {
+        "original": 3060481,
+        "mp4": 1112971,
+        "webm": 427376,
+        "poster": 22140
+      }
+    },
+    "snippets-timer": {
+      "src": "/artifacts/snippets-timer.mp4",
+      "webm": "/artifacts/snippets-timer.webm",
+      "poster": "/artifacts/snippets-timer-poster.webp",
+      "width": 800,
+      "height": 714,
+      "bytes": {
+        "original": 2582873,
+        "mp4": 947563,
+        "webm": 643983,
+        "poster": 44530
+      }
+    },
+    "snippets-montage": {
+      "src": "/artifacts/snippets-montage.mp4",
+      "webm": "/artifacts/snippets-montage.webm",
+      "poster": "/artifacts/snippets-montage-poster.webp",
+      "width": 980,
+      "height": 506,
+      "bytes": {
+        "original": 4366762,
+        "mp4": 1517255,
+        "webm": 610475,
+        "poster": 71648
+      }
+    }
+  },
+  "avatar": {
+    "src": "/avatar.webp",
+    "width": 378,
+    "height": 480,
+    "bytes": {
+      "original": 9172384,
+      "optimized": 12138
+    }
+  },
+  "jewels": {
+    "balls-jewels.png": {
+      "src": "/balls-jewels.webp",
+      "bytes": {
+        "original": 693814,
+        "optimized": 58620
+      }
+    },
+    "hammer-jewel.png": {
+      "src": "/hammer-jewel.webp",
+      "bytes": {
+        "original": 732518,
+        "optimized": 70628
+      }
+    },
+    "geico-jewel.png": {
+      "src": "/geico-jewel.webp",
+      "bytes": {
+        "original": 765781,
+        "optimized": 78604
+      }
+    }
+  }
+}

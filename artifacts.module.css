@@ -111,7 +111,8 @@
   opacity: 0.8;
 }
 
-.artifactImage {
+.artifactImage,
+.artifactItem video.artifactImage {
   width: 100%;
   height: auto;
   display: block;
@@ -647,7 +648,8 @@
   opacity: 0.8;
 }
 
-.featuredImage {
+.featuredImage,
+.featuredImageWrapper video.featuredImage {
   width: 100%;
   height: auto;
   display: block;

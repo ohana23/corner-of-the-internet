@@ -124,13 +124,17 @@ export const artifacts = [
   },
   {
     id: 14,
-    image: "/artifacts/snippets-timer.gif",
+    image: "/artifacts/snippets-timer.mp4",
+    type: "video",
+    poster: "/artifacts/snippets-timer-poster.webp",
     caption: "Snippet app, auto-scroll posts",
     featured: false
   },
   {
     id: 15,
-    image: "/artifacts/snippet-prototype.gif",
+    image: "/artifacts/snippet-prototype.mp4",
+    type: "video",
+    poster: "/artifacts/snippet-prototype-poster.webp",
     caption: "Snippet app feed",
     featured: false
   },
