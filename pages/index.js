@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import styles from "../styles.module.css";
@@ -310,9 +311,9 @@ function WorkCarousel({ company, dates, description, images, onImageSelect }) {
         <span className={styles.workHeadingCopy}>
           <span>
             {company === "SportAI" ? (
-              <a className={styles.workHeadingLink} href="/sportai">
-                {company}
-              </a>
+              <Link href="/sportai">
+                <a className={styles.workHeadingLink}>{company}</a>
+              </Link>
             ) : (
               company
             )}
@@ -842,24 +843,28 @@ function HomePage() {
               Previously, I was the founding design engineer at{" "}
               <span className={styles.company}>
                 <Tooltip content="See the work" id="sportai-tooltip">
-                  <a
-                    href="/sportai"
-                    className={`${styles.linkButton} ${styles.sportAiLink}`}
-                  >
-                    SportAI
-                  </a>
+                  <Link href="/sportai">
+                    <a
+                      aria-describedby="sportai-tooltip"
+                      className={`${styles.linkButton} ${styles.sportAiLink}`}
+                    >
+                      SportAI
+                    </a>
+                  </Link>
                 </Tooltip>,
               </span>{" "}
               a sports analytics startup, and before that I was a full‑stack
               engineer at{" "}
               <span className={styles.company}>
                 <Tooltip content="See the work" id="geico-tooltip">
-                  <a
-                    href="/geico"
-                    className={`${styles.linkButton} ${styles.geicoLink}`}
-                  >
-                    GEICO
-                  </a>
+                  <Link href="/geico">
+                    <a
+                      aria-describedby="geico-tooltip"
+                      className={`${styles.linkButton} ${styles.geicoLink}`}
+                    >
+                      GEICO
+                    </a>
+                  </Link>
                 </Tooltip>.
               </span>
             </p>
@@ -893,15 +898,21 @@ function HomePage() {
             </a>
           </div> */}
           <nav className={styles.navButtons} aria-label="Explore">
-            <a href="/stack" className={styles.navButton}>
-              Tools I Use <Chevron direction="right" />
-            </a>
-            <a href="/design-index" className={styles.navButton}>
-              Design Index <Chevron direction="right" />
-            </a>
-            <a href="/hn" className={styles.navButton}>
-              Hacker News Reader <Chevron direction="right" />
-            </a>
+            <Link href="/stack">
+              <a className={styles.navButton}>
+                Tools I Use <Chevron direction="right" />
+              </a>
+            </Link>
+            <Link href="/design-index">
+              <a className={styles.navButton}>
+                Design Index <Chevron direction="right" />
+              </a>
+            </Link>
+            <Link href="/hn">
+              <a className={styles.navButton}>
+                Hacker News Reader <Chevron direction="right" />
+              </a>
+            </Link>
           </nav>
           <section
             ref={recognitionRef}
@@ -972,14 +983,10 @@ function HomePage() {
                 <div className={styles.writingGroup} key={year}>
                   <h3 className={styles.writingYear}>{year}</h3>
                   <ul className={styles.writingList}>
-                    {articles.map((article) => (
-                      <li className={styles.writingItem} key={article.url}>
-                        <a
-                          className={styles.writingLink}
-                          href={article.url}
-                          target={article.external === false ? undefined : "_blank"}
-                          rel={article.external === false ? undefined : "noopener noreferrer"}
-                        >
+                    {articles.map((article) => {
+                      const isInternal = article.external === false;
+                      const content = (
+                        <>
                           <span className={styles.writingCopy}>
                             <span className={styles.writingTitle}>
                               {article.title}
@@ -1009,9 +1016,28 @@ function HomePage() {
                               sizes="144px"
                             />
                           </span>)}
-                        </a>
-                      </li>
-                    ))}
+                        </>
+                      );
+
+                      return (
+                        <li className={styles.writingItem} key={article.url}>
+                          {isInternal ? (
+                            <Link href={article.url}>
+                              <a className={styles.writingLink}>{content}</a>
+                            </Link>
+                          ) : (
+                            <a
+                              className={styles.writingLink}
+                              href={article.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {content}
+                            </a>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ))}
