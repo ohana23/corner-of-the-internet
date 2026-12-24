@@ -4,7 +4,6 @@ import ProfileHomeButton from "../components/ProfileHomeButton";
 import DesignIndexViewToggle from "../components/DesignIndexViewToggle";
 import ReadNextBackdrop from "../components/ReadNextBackdrop";
 import resources from "../data/design-index.json";
-import shell from "../stack.module.css";
 import layout from "../design-index.module.css";
 import styles from "../components/ReadNext.module.css";
 
@@ -106,18 +105,18 @@ export default function DesignIndex() {
         <title>Design Index — Danny Ohana</title>
         <meta name="description" content="A growing collection of design resources, tools and people collected by Danny Ohana." />
       </Head>
-      <main className={shell.page + " " + shell.loaded + " " + layout.page}>
-        <header className={shell.pageHeader + " " + layout.header}>
-          <div className={shell.profileHomeButton}><ProfileHomeButton /></div>
+      <main className={`${layout.page} ${layout.loaded}`}>
+        <header className={layout.header}>
+          <div className={layout.profileHomeButton}><ProfileHomeButton /></div>
           <div className={layout.headerText}>
-            <h1 className={shell.pageTitle}>Design Index</h1>
+            <h1 className={layout.pageTitle}>Design Index</h1>
             <p className={layout.subtitle}>
               Articles and resources I&apos;d recommend to others.
             </p>
           </div>
           <DesignIndexViewToggle view={view} onChange={changeView} />
         </header>
-        <div ref={scrollRef} className={shell.tableWrap}>
+        <div ref={scrollRef} className={layout.scrollArea}>
           {view === "gallery" ? (
             <Gallery items={index} />
           ) : (
