@@ -421,9 +421,38 @@ function RecognitionMessage({ review, index, reduceMotion }) {
   );
 }
 
+function HometownTime() {
+  const [hometownTime, setHometownTime] = useState(null);
+
+  useEffect(() => {
+    let timeoutId;
+
+    const updateTime = () => {
+      const now = new Date();
+      setHometownTime(now);
+      const msUntilNextMinute = 60_000 - (now.getTime() % 60_000);
+      timeoutId = window.setTimeout(updateTime, msUntilNextMinute);
+    };
+
+    updateTime();
+
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  if (!hometownTime) return null;
+
+  return (
+    <span>
+      <time dateTime={hometownTime.toISOString()}>
+        {hometownTimeFormatter.format(hometownTime)}
+      </time>{" "}
+      in Ft. Lauderdale, Florida
+    </span>
+  );
+}
+
 function HomePage() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [hometownTime, setHometownTime] = useState(null);
   const [isAvatarHovered, setIsAvatarHovered] = useState(false);
   const [showReviews, setShowReviews] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -695,15 +724,6 @@ function HomePage() {
 
     // Allow normal page scrolling.
     document.body.classList.add("loaded");
-  }, []);
-
-  useEffect(() => {
-    const updateHometownTime = () => setHometownTime(new Date());
-
-    updateHometownTime();
-    const interval = window.setInterval(updateHometownTime, 1000);
-
-    return () => window.clearInterval(interval);
   }, []);
 
   return (
@@ -1044,14 +1064,7 @@ function HomePage() {
             </div>
           </section>
           <footer className={styles.hometownTime} aria-label="Local time">
-            {hometownTime && (
-              <span>
-                <time dateTime={hometownTime.toISOString()}>
-                  {hometownTimeFormatter.format(hometownTime)}
-                </time>{" "}
-                in Ft. Lauderdale, Florida
-              </span>
-            )}
+            <HometownTime />
             <a href="mailto:danny.ohana@gmail.com">Send a message</a>
             <nav className={styles.onlineLinks} aria-label="Social profiles">
               <a
