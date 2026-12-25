@@ -133,6 +133,11 @@ body.stack-page {
     overflow: hidden;
 }
 
+body.procore-page {
+    margin: 0;
+    padding: 0;
+}
+
 @keyframes twinkle {
     0%,
     100% {
