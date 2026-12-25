@@ -9,12 +9,30 @@ import { reviews } from "../data/reviews";
 import { writing } from "../data/writing";
 import { isViewerMediaReady, preloadViewerMedia } from "../utils/viewerMedia";
 import { useViewerZoom } from "../utils/useViewerZoom";
+import {
+  carouselSizes,
+  preferredVideoSrc,
+  stillMedia,
+  videoMedia,
+} from "../utils/homeMedia";
 import SubstackIcon, { isSubstackUrl } from "../components/SubstackIcon";
 import Chevron from "../components/Chevron";
 import Tooltip from "../components/Tooltip";
 
+const MEDIA_PLACEHOLDER =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+
 const LiquidMetal = dynamic(
-  () => import("@paper-design/shaders-react").then((mod) => mod.LiquidMetal),
+  () =>
+    import("@paper-design/shaders-react").then((mod) => {
+      function ReadyLiquidMetal({ onReady, ...props }) {
+        useEffect(() => {
+          onReady();
+        }, [onReady]);
+        return <mod.LiquidMetal {...props} />;
+      }
+      return ReadyLiquidMetal;
+    }),
   { ssr: false },
 );
 
@@ -43,72 +61,68 @@ const workByCompany = [
     description:
       "At Procore, I lead design for the Media team, turning the needs of construction workers in the field into better camera and photo management tools.",
     images: [
-      {
-        src: "/artifacts/viewer-concept.webp",
-        alt: "Procore media viewer concept identifying equipment in a construction photo",
-      },
-      {
-        src: "/artifacts/camera-redesign-ipad.webp",
-        alt: "Procore camera redesign shown on an iPad at a construction site",
-      },
-      {
-        type: "video",
-        src: "/artifacts/procore-camera-metadata.mp4",
-        poster: "/artifacts/procore-camera-metadata-poster.jpg",
-        alt: "Procore camera metadata concepts demonstrated on a rotating iPhone",
-      },
-      {
-        type: "video",
-        src: "/artifacts/procore-safety-observation.mp4",
-        poster: "/artifacts/procore-safety-observation-poster.jpg",
-        alt: "Procore safety observation flow from scanning a QR code to translating a report",
-      },
-      {
-        src: "/artifacts/procore-ai-go.webp",
-        alt: "Procore AI Go mobile screens showing project questions, voice chat, document answers, and chat history",
-      },
-      {
-        src: "/artifacts/camera-redesign.webp",
-        alt: "Procore camera redesign shown on an iPhone",
-      },
-      {
-        src: "/artifacts/insta360-pairing.webp",
-        alt: "Procore concept for pairing an Insta360 camera to capture a jobsite",
-      },
-      {
-        type: "video",
-        src: "/artifacts/timeline-scrubber-video.mp4",
-        preload: "auto",
-        alt: "Procore timeline scrubber concept for navigating jobsite photos by date",
-      },
-      {
-        src: "/artifacts/timeline-scrubber.webp",
-        alt: "Procore timeline scrubber concept for navigating jobsite photos by date",
-      },
-      {
-        src: "/artifacts/groundbreak-24.webp",
-        alt: "Procore Photos feature presentation from Groundbreak 2024",
-      },
-      {
-        src: "/artifacts/liquid-glass-icon.webp",
-        alt: "Liquid glass design explorations for the Procore app icon",
-      },
-      {
-        src: "/artifacts/procore-main-app.webp",
-        alt: "Procore mobile app screens showcasing BIM, camera, maps, drawings, voice capture, RFIs, daily logs, and open items",
-      },
-      {
-        src: "/artifacts/procore-icons.webp",
-        alt: "Icons designed for Procore's camera tools",
-      },
-      {
-        src: "/artifacts/crop-layers.webp",
-        alt: "Crop layers interaction design for Procore",
-      },
-      {
-        src: "/artifacts/workforce-crisis-data.webp",
-        alt: "The coming workforce crisis in construction data display",
-      },
+      stillMedia(
+        "viewer-concept.webp",
+        "Procore media viewer concept identifying equipment in a construction photo",
+      ),
+      stillMedia(
+        "camera-redesign-ipad.webp",
+        "Procore camera redesign shown on an iPad at a construction site",
+      ),
+      videoMedia(
+        "procore-camera-metadata.mp4",
+        "Procore camera metadata concepts demonstrated on a rotating iPhone",
+        { poster: "/artifacts/procore-camera-metadata-poster.webp" },
+      ),
+      videoMedia(
+        "procore-safety-observation.mp4",
+        "Procore safety observation flow from scanning a QR code to translating a report",
+        { poster: "/artifacts/procore-safety-observation-poster.webp" },
+      ),
+      stillMedia(
+        "procore-ai-go.webp",
+        "Procore AI Go mobile screens showing project questions, voice chat, document answers, and chat history",
+      ),
+      stillMedia(
+        "camera-redesign.webp",
+        "Procore camera redesign shown on an iPhone",
+      ),
+      stillMedia(
+        "insta360-pairing.webp",
+        "Procore concept for pairing an Insta360 camera to capture a jobsite",
+      ),
+      videoMedia(
+        "timeline-scrubber-video.mp4",
+        "Procore timeline scrubber concept for navigating jobsite photos by date",
+      ),
+      stillMedia(
+        "timeline-scrubber.webp",
+        "Procore timeline scrubber concept for navigating jobsite photos by date",
+      ),
+      stillMedia(
+        "groundbreak-24.webp",
+        "Procore Photos feature presentation from Groundbreak 2024",
+      ),
+      stillMedia(
+        "liquid-glass-icon.webp",
+        "Liquid glass design explorations for the Procore app icon",
+      ),
+      stillMedia(
+        "procore-main-app.webp",
+        "Procore mobile app screens showcasing BIM, camera, maps, drawings, voice capture, RFIs, daily logs, and open items",
+      ),
+      stillMedia(
+        "procore-icons.webp",
+        "Icons designed for Procore's camera tools",
+      ),
+      stillMedia(
+        "crop-layers.webp",
+        "Crop layers interaction design for Procore",
+      ),
+      stillMedia(
+        "workforce-crisis-data.webp",
+        "The coming workforce crisis in construction data display",
+      ),
     ],
   },
   {
@@ -117,30 +131,21 @@ const workByCompany = [
     description:
       "Snippets was my side project: a group journal for creating shared “Memories” from “Snippets,” following friends, and exploring public stories.",
     images: [
-      {
-        src: "/artifacts/snippets-icon.webp",
-        alt: "Snippets app icon and splash screen mockup",
-      },
-      {
-        src: "/artifacts/snippets-start-screen-new.webp",
-        alt: "Snippets onboarding start screen",
-      },
-      {
-        src: "/artifacts/snippets-profile-new.webp",
-        alt: "Snippets profile and shared memory screen",
-      },
-      {
-        src: "/artifacts/snippet-prototype.gif",
-        alt: "Snippets app feed prototype",
-      },
-      {
-        src: "/artifacts/snippets-timer.gif",
-        alt: "Auto-scrolling posts in Snippets",
-      },
-      {
-        src: "/artifacts/snippets-montage.webp",
-        alt: "Animated Snippets memory montage",
-      },
+      stillMedia(
+        "snippets-icon.webp",
+        "Snippets app icon and splash screen mockup",
+      ),
+      stillMedia(
+        "snippets-start-screen-new.webp",
+        "Snippets onboarding start screen",
+      ),
+      stillMedia(
+        "snippets-profile-new.webp",
+        "Snippets profile and shared memory screen",
+      ),
+      videoMedia("snippet-prototype", "Snippets app feed prototype"),
+      videoMedia("snippets-timer", "Auto-scrolling posts in Snippets"),
+      videoMedia("snippets-montage", "Animated Snippets memory montage"),
     ],
   },
   {
@@ -149,38 +154,38 @@ const workByCompany = [
     description:
       "At SportAI, I worked across product strategy, design, and engineering. The work below was designed in Figma and built mainly with SwiftUI and UIKit.",
     images: [
-      {
-        src: "/artifacts/sportai-start-winning.webp",
-        alt: "Start winning campaign for SportAI",
-      },
-      {
-        src: "/artifacts/sportai-three-designs.webp",
-        alt: "Three product design directions for SportAI",
-      },
-      {
-        src: "/artifacts/sportai-3d-phones.webp",
-        alt: "SportAI player analytics shown on two iPhones",
-      },
-      {
-        src: "/artifacts/sportai-appstore.webp",
-        alt: "SportAI App Store feature screens",
-      },
-      {
-        src: "/artifacts/sportai-optimize.webp",
-        alt: "SportAI lineup optimization start screen",
-      },
-      {
-        src: "/artifacts/sportai-results.webp",
-        alt: "SportAI recommended fantasy basketball lineup",
-      },
-      {
-        src: "/artifacts/sportai-total-results.webp",
-        alt: "SportAI lineup comparison results",
-      },
-      {
-        src: "/artifacts/sportai-weeks.webp",
-        alt: "SportAI weekly fantasy football statistics",
-      },
+      stillMedia(
+        "sportai-start-winning.webp",
+        "Start winning campaign for SportAI",
+      ),
+      stillMedia(
+        "sportai-three-designs.webp",
+        "Three product design directions for SportAI",
+      ),
+      stillMedia(
+        "sportai-3d-phones.webp",
+        "SportAI player analytics shown on two iPhones",
+      ),
+      stillMedia(
+        "sportai-appstore.webp",
+        "SportAI App Store feature screens",
+      ),
+      stillMedia(
+        "sportai-optimize.webp",
+        "SportAI lineup optimization start screen",
+      ),
+      stillMedia(
+        "sportai-results.webp",
+        "SportAI recommended fantasy basketball lineup",
+      ),
+      stillMedia(
+        "sportai-total-results.webp",
+        "SportAI lineup comparison results",
+      ),
+      stillMedia(
+        "sportai-weeks.webp",
+        "SportAI weekly fantasy football statistics",
+      ),
     ],
   },
 ];
@@ -193,6 +198,105 @@ const carouselMedia = workByCompany.flatMap(({ company, images }) =>
     image: image.src,
   })),
 );
+
+function useNearViewport(ref, { rootMargin = "320px", once = true } = {}) {
+  const [isNear, setIsNear] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setIsNear(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsNear(true);
+          if (once) observer.disconnect();
+        } else if (!once) {
+          setIsNear(false);
+        }
+      },
+      { rootMargin, threshold: 0.01 },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [once, ref, rootMargin]);
+
+  return isNear;
+}
+
+function CarouselImage({ image, onSelect, onKeyDown }) {
+  const imageRef = useRef(null);
+  const isNear = useNearViewport(imageRef);
+
+  return (
+    <img
+      ref={imageRef}
+      src={isNear ? image.displaySrc || image.src : MEDIA_PLACEHOLDER}
+      srcSet={isNear ? image.srcSet : undefined}
+      sizes={
+        isNear && image.width && image.height
+          ? carouselSizes(image.width, image.height)
+          : undefined
+      }
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading="lazy"
+      decoding="async"
+      role="button"
+      tabIndex={0}
+      aria-haspopup="dialog"
+      onKeyDown={(event) => onKeyDown(event, image)}
+      onClick={() => onSelect(image)}
+    />
+  );
+}
+
+function CarouselVideo({ image, onSelect, onKeyDown }) {
+  const videoRef = useRef(null);
+  const isNear = useNearViewport(videoRef, { once: false, rootMargin: "240px" });
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isNear) {
+      const nextSrc = preferredVideoSrc(image);
+      if (video.getAttribute("src") !== nextSrc) {
+        video.src = nextSrc;
+      }
+      const playPromise = video.play();
+      if (playPromise) playPromise.catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [image, isNear]);
+
+  return (
+    <video
+      ref={videoRef}
+      poster={isNear ? image.poster : undefined}
+      width={image.width}
+      height={image.height}
+      aria-label={image.alt}
+      muted
+      loop
+      playsInline
+      preload={isNear ? "metadata" : "none"}
+      role="button"
+      tabIndex={0}
+      aria-haspopup="dialog"
+      onKeyDown={(event) => onKeyDown(event, image)}
+      onClick={() => onSelect(image)}
+    />
+  );
+}
 
 function WorkCarousel({ company, dates, description, images, onImageSelect }) {
   const carouselRef = useRef(null);
@@ -357,43 +461,32 @@ function WorkCarousel({ company, dates, description, images, onImageSelect }) {
       >
         {images.map((image) =>
           image.type === "video" ? (
-            <video
-              src={image.src}
-              poster={image.poster}
-              aria-label={image.alt}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload={image.preload || "metadata"}
+            <CarouselVideo
               key={image.src}
-              role="button"
-              tabIndex={0}
-              aria-haspopup="dialog"
-              onKeyDown={(event) => handleMediaKeyDown(event, image)}
-              onClick={() => onImageSelect({
-                ...image,
-                id: `${company}-${image.src}`,
-                caption: image.alt,
-                image: image.src,
-              })}
+              image={image}
+              onKeyDown={handleMediaKeyDown}
+              onSelect={(selected) =>
+                onImageSelect({
+                  ...selected,
+                  id: `${company}-${selected.src}`,
+                  caption: selected.alt,
+                  image: selected.src,
+                })
+              }
             />
           ) : (
-            <img
-              src={image.src}
-              alt={image.alt}
-              loading="lazy"
+            <CarouselImage
               key={image.src}
-              role="button"
-              tabIndex={0}
-              aria-haspopup="dialog"
-              onKeyDown={(event) => handleMediaKeyDown(event, image)}
-              onClick={() => onImageSelect({
-                ...image,
-                id: `${company}-${image.src}`,
-                caption: image.alt,
-                image: image.src,
-              })}
+              image={image}
+              onKeyDown={handleMediaKeyDown}
+              onSelect={(selected) =>
+                onImageSelect({
+                  ...selected,
+                  id: `${company}-${selected.src}`,
+                  caption: selected.alt,
+                  image: selected.src,
+                })
+              }
             />
           ),
         )}
@@ -454,6 +547,9 @@ function HometownTime() {
 function HomePage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isAvatarHovered, setIsAvatarHovered] = useState(false);
+  const [shaderEnabled, setShaderEnabled] = useState(false);
+  const [shaderReady, setShaderReady] = useState(false);
+  const [jewelsEnabled, setJewelsEnabled] = useState(false);
   const [showReviews, setShowReviews] = useState(false);
   const reduceMotion = useReducedMotion();
   const [selectedArtifact, setSelectedArtifact] = useState(null);
@@ -674,6 +770,13 @@ function HomePage() {
     event.preventDefault();
     closeLightbox(event.deltaY > 0 ? "up" : "down");
   };
+  const enableJewels = () => setJewelsEnabled(true);
+  const enableAvatarShader = () => {
+    setIsAvatarHovered(true);
+    setShaderEnabled(true);
+  };
+  const markShaderReady = useCallback(() => setShaderReady(true), []);
+
   const toggleReviews = () => {
     if (showReviews && floating) {
       // Return to the original heading before removing the messages below it.
@@ -733,44 +836,56 @@ function HomePage() {
           className={`${styles.linkOrnament} ${styles.jewelBallsOrnament}`}
         >
           <div className={styles.ornamentFloat}>
-            <img
-              className={styles.ornamentImage}
-              src="/balls-jewels.png"
-              alt=""
-            />
-            <img
-              className={styles.ornamentShimmer}
-              src="/balls-jewels.png"
-              alt=""
-            />
+            {jewelsEnabled && (
+              <>
+                <img
+                  className={styles.ornamentImage}
+                  src="/balls-jewels.webp"
+                  alt=""
+                />
+                <img
+                  className={styles.ornamentShimmer}
+                  src="/balls-jewels.webp"
+                  alt=""
+                />
+              </>
+            )}
           </div>
         </div>
         <div className={`${styles.linkOrnament} ${styles.hammerOrnament}`}>
           <div className={styles.ornamentFloat}>
-            <img
-              className={styles.ornamentImage}
-              src="/hammer-jewel.png"
-              alt=""
-            />
-            <img
-              className={styles.ornamentShimmer}
-              src="/hammer-jewel.png"
-              alt=""
-            />
+            {jewelsEnabled && (
+              <>
+                <img
+                  className={styles.ornamentImage}
+                  src="/hammer-jewel.webp"
+                  alt=""
+                />
+                <img
+                  className={styles.ornamentShimmer}
+                  src="/hammer-jewel.webp"
+                  alt=""
+                />
+              </>
+            )}
           </div>
         </div>
         <div className={`${styles.linkOrnament} ${styles.geicoOrnament}`}>
           <div className={styles.ornamentFloat}>
-            <img
-              className={styles.ornamentImage}
-              src="/geico-jewel.png"
-              alt=""
-            />
-            <img
-              className={styles.ornamentShimmer}
-              src="/geico-jewel.png"
-              alt=""
-            />
+            {jewelsEnabled && (
+              <>
+                <img
+                  className={styles.ornamentImage}
+                  src="/geico-jewel.webp"
+                  alt=""
+                />
+                <img
+                  className={styles.ornamentShimmer}
+                  src="/geico-jewel.webp"
+                  alt=""
+                />
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -778,10 +893,11 @@ function HomePage() {
         <div className={styles.avatarContainer}>
           <button
             type="button"
-            className={styles.avatar}
+            className={`${styles.avatar} ${shaderReady ? styles.avatarShaderReady : ""}`}
             aria-label="Refresh home page"
             onClick={() => window.location.reload()}
-            onMouseEnter={() => setIsAvatarHovered(true)}
+            onMouseEnter={enableAvatarShader}
+            onFocus={enableAvatarShader}
             onMouseLeave={() => setIsAvatarHovered(false)}
           >
             <Image
@@ -792,24 +908,27 @@ function HomePage() {
               priority
             />
             <div
-              className={`${styles.avatarShader} ${isAvatarHovered ? styles.avatarShaderVisible : ""}`}
+              className={`${styles.avatarShader} ${isAvatarHovered && shaderReady ? styles.avatarShaderVisible : ""}`}
             >
-              <LiquidMetal
-                style={{ width: "100%", height: "100%", borderRadius: "50%" }}
-                image="/safari-pinned-tab.svg"
-                colorBack="#E1E1E1"
-                colorTint="#00C2FF"
-                repetition={4}
-                softness={2}
-                shiftRed={0}
-                shiftBlue={0}
-                distortion={2}
-                contour={0.3}
-                angle={120}
-                speed={0.6}
-                scale={0.9}
-                fit="contain"
-              />
+              {shaderEnabled && (
+                <LiquidMetal
+                  onReady={markShaderReady}
+                  style={{ width: "100%", height: "100%", borderRadius: "50%" }}
+                  image="/safari-pinned-tab.svg"
+                  colorBack="#E1E1E1"
+                  colorTint="#00C2FF"
+                  repetition={4}
+                  softness={2}
+                  shiftRed={0}
+                  shiftBlue={0}
+                  distortion={2}
+                  contour={0.3}
+                  angle={120}
+                  speed={0.6}
+                  scale={0.9}
+                  fit="contain"
+                />
+              )}
             </div>
           </button>
         </div>
@@ -841,6 +960,8 @@ function HomePage() {
                     aria-disabled="true"
                     role="link"
                     tabIndex={0}
+                    onMouseEnter={enableJewels}
+                    onFocus={enableJewels}
                     onClick={() => {
                       setProcoreTooltipShakeKey((key) => key + 1);
                     }}
@@ -867,6 +988,8 @@ function HomePage() {
                     <a
                       aria-describedby="sportai-tooltip"
                       className={`${styles.linkButton} ${styles.sportAiLink}`}
+                      onMouseEnter={enableJewels}
+                      onFocus={enableJewels}
                     >
                       SportAI
                     </a>
@@ -881,6 +1004,8 @@ function HomePage() {
                     <a
                       aria-describedby="geico-tooltip"
                       className={`${styles.linkButton} ${styles.geicoLink}`}
+                      onMouseEnter={enableJewels}
+                      onFocus={enableJewels}
                     >
                       GEICO
                     </a>
@@ -1130,14 +1255,14 @@ function HomePage() {
                 {selectedArtifact.type === "video" ? (
                   <video
                     key={selectedArtifact.id}
-                    src={selectedArtifact.image}
+                    src={preferredVideoSrc(selectedArtifact)}
                     poster={selectedArtifact.poster}
                     aria-label={selectedArtifact.caption}
                     autoPlay
                     muted
                     loop
                     playsInline
-                    preload={selectedArtifact.preload || "metadata"}
+                    preload="metadata"
                     className={artifactStyles.lightboxImage}
                     style={{ objectFit: "contain" }}
                     onClick={(event) => event.stopPropagation()}

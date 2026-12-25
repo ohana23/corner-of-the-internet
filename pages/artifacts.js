@@ -5,6 +5,33 @@ import { artifacts } from "../data/artifacts";
 import { isViewerMediaReady, preloadViewerMedia } from "../utils/viewerMedia";
 import { useViewerZoom } from "../utils/useViewerZoom";
 
+function ArtifactMedia({ artifact, className }) {
+  if (artifact.type === "video") {
+    return (
+      <video
+        src={artifact.image}
+        poster={artifact.poster}
+        aria-label={artifact.caption}
+        className={className}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+      />
+    );
+  }
+
+  return (
+    <img
+      src={artifact.image}
+      alt={artifact.caption}
+      className={className}
+      loading="lazy"
+    />
+  );
+}
+
 function ArtifactsPage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [selectedArtifact, setSelectedArtifact] = useState(null);
@@ -236,11 +263,9 @@ function ArtifactsPage() {
                           className={artifactStyles.imageWrapper}
                           onClick={() => handleArtifactClick(item.artifact)}
                         >
-                          <img
-                            src={item.artifact.image}
-                            alt={item.artifact.caption}
+                          <ArtifactMedia
+                            artifact={item.artifact}
                             className={artifactStyles.artifactImage}
-                            loading="lazy"
                           />
                         </div>
                         <p className={artifactStyles.caption}>
@@ -264,11 +289,9 @@ function ArtifactsPage() {
                     className={artifactStyles.featuredImageWrapper}
                     onClick={() => handleArtifactClick(artifact)}
                   >
-                    <img
-                      src={artifact.image}
-                      alt={artifact.caption}
+                    <ArtifactMedia
+                      artifact={artifact}
                       className={artifactStyles.featuredImage}
-                      loading="lazy"
                     />
                   </div>
                   <p className={artifactStyles.featuredCaption}>
@@ -303,11 +326,9 @@ function ArtifactsPage() {
                       className={artifactStyles.imageWrapper}
                       onClick={() => handleArtifactClick(item.artifact)}
                     >
-                      <img
-                        src={item.artifact.image}
-                        alt={item.artifact.caption}
+                      <ArtifactMedia
+                        artifact={item.artifact}
                         className={artifactStyles.artifactImage}
-                        loading="lazy"
                       />
                     </div>
                     <p className={artifactStyles.caption}>
@@ -356,6 +377,22 @@ function ArtifactsPage() {
             <div className={artifactStyles.lightboxImageWrapper}>
               {selectedArtifact && (
                 <div className={artifactStyles.lightboxImageContainer}>
+                  {selectedArtifact.type === "video" ? (
+                    <video
+                      key={selectedArtifact.id}
+                      src={selectedArtifact.image}
+                      poster={selectedArtifact.poster}
+                      aria-label={selectedArtifact.caption}
+                      className={artifactStyles.lightboxImage}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      style={{ objectFit: "contain" }}
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  ) : (
                   <img
                     ref={imageRef}
                     src={selectedArtifact.image}
@@ -370,6 +407,7 @@ function ArtifactsPage() {
                     onPointerUp={onImagePointerUp}
                     onPointerCancel={onImagePointerCancel}
                   />
+                  )}
                 </div>
               )}
             </div>
