@@ -11,19 +11,21 @@ const heroPanels = [
     src: "/procore/hero-1.jpg",
     alt: "Miami high-rise construction site with tower cranes, rebar piles, and excavators",
     crop: "site",
-    sizes: "(max-width: 600px) 28vw, 27vw",
+    // Cover crops a landscape photo into a tall panel, so sizes must
+    // describe the scaled image width, not the narrow panel width.
+    sizes: "(max-width: 600px) 110vw, 45vw",
   },
   {
     src: "/procore/hero-2.jpg",
     alt: "Danny Ohana talking with visitors at a Procore booth in front of an orange Procore AI banner",
     crop: "people",
-    sizes: "(max-width: 600px) 42vw, 42vw",
+    sizes: "(max-width: 600px) 110vw, 45vw",
   },
   {
     src: "/procore/hero-3.jpg",
     alt: "Open construction site with foundation trenches, excavators, orange fencing, and storm clouds",
     crop: "field",
-    sizes: "(max-width: 600px) 32vw, 31vw",
+    sizes: "(max-width: 600px) 110vw, 45vw",
   },
 ];
 
